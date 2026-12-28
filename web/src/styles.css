@@ -770,3 +770,5 @@ body{background:#fff}
 .railwrap{padding:0 4px}
 .rail--cards{padding-bottom:2px}
 .pcard__shots{border-radius:0}
+.midbanner__copy .eyebrow{align-self:flex-start}
+.midbanner__copy h2{margin:0}
