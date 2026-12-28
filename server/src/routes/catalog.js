@@ -240,7 +240,7 @@ router.get('/catalog/suggest', async (req, res) => {
        LIMIT 8`,
       params,
     ),
-    query(`SELECT count(*)::int AS total ${PRODUCT_FROM} WHERE p.visible AND ${clause}`, params),
+    query(`SELECT count(*)::int AS total ${PRODUCT_FROM} WHERE p.visible AND ${clause}`, params.slice(0, terms.length)),
     query(
       `SELECT c.slug, c.name, c.icon, count(p.id)::int AS product_count
        FROM categories c LEFT JOIN products p ON p.category_id = c.id AND p.visible
