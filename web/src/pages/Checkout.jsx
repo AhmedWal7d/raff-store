@@ -40,7 +40,7 @@ export function CartPage() {
             {cart.items.map((item) => (
               <div key={item.id} className="cart-row">
                 <Link to={`/product/${item.slug}`} className="cart-row__art">
-                  <ProductArt product={{ id: item.productId, category: { accent: item.categoryAccent, icon: item.categoryIcon }, brand: { name: item.brandName } }} size="thumb" label={false} />
+                  <ProductArt product={{ id: item.productId, category: { slug: item.categorySlug, accent: item.categoryAccent, icon: item.categoryIcon }, brand: { name: item.brandName } }} size="thumb" label={false} />
                 </Link>
                 <div className="cart-row__info">
                   <Link to={`/product/${item.slug}`} className="cart-row__name">{item.name}</Link>
@@ -188,7 +188,7 @@ export function CheckoutPage() {
           <ul className="summary__items">
             {cart.items.map((item) => (
               <li key={item.id}>
-                <ProductArt product={{ id: item.productId, category: { accent: item.categoryAccent, icon: item.categoryIcon }, brand: { name: item.brandName } }} size="thumb" label={false} />
+                <ProductArt product={{ id: item.productId, category: { slug: item.categorySlug, accent: item.categoryAccent, icon: item.categoryIcon }, brand: { name: item.brandName } }} size="thumb" label={false} />
                 <span>{item.name}<small>× {item.quantity}</small></span>
                 <b>{money(item.lineTotalCents)}</b>
               </li>

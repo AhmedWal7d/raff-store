@@ -32,31 +32,14 @@ export function Glyph({ name = 'box', size = 24, stroke = 1.7, className = '' })
   );
 }
 
-export function ProductArt({ product, size = 'card', label = true }) {
-  const accent = product?.category?.accent || '#5B3DF5';
-  const id = Number(product?.id || 1);
-  const tilt = (id * 37) % 60 - 30;
-  const variant = id % 3;
+export function ProductArt({ product, size = 'card', label = false }) {
+  const slug = product?.category?.slug || 'home';
+  const variant = ((Number(product?.id || 1) * 3) % 8) + 1;
+  const src = `/img/p/${slug}-${variant}.jpg`;
   return (
-    <div className={`art art--${size}`} style={{ '--accent': accent }}>
-      <svg viewBox="0 0 200 200" className="art__svg" role="img" aria-label={product?.name || 'صورة المنتج'}>
-        <defs>
-          <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={accent} stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#0E1020" stopOpacity="0.92" />
-          </linearGradient>
-        </defs>
-        <rect width="200" height="200" fill={`url(#g${id})`} />
-        <circle cx={150 - variant * 30} cy={40 + variant * 20} r={70} fill="#fff" opacity="0.08" />
-        <circle cx={40} cy={170} r={50} fill="#fff" opacity="0.06" />
-        <g transform={`translate(100 100) rotate(${tilt / 3}) translate(-60 -60) scale(5)`}
-          stroke="#fff" strokeOpacity="0.9" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <path d={GLYPHS[product?.category?.icon] || GLYPHS.box} />
-        </g>
-      </svg>
-      {label && (
-        <span className="art__tag">{product?.brand?.name || 'رَفّ'}</span>
-      )}
+    <div className={`art art--${size}`}>
+      <img src={src} alt={product?.name || 'صورة المنتج'} loading="lazy" decoding="async" />
+      {label && product?.brand?.name ? <span className="art__tag">{product.brand.name}</span> : null}
     </div>
   );
 }

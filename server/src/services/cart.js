@@ -61,7 +61,7 @@ export async function cartPayload(cart) {
   const { rows } = await query(
     `SELECT ci.id, ci.quantity, p.id AS product_id, p.slug, p.name, p.subtitle, p.price_cents,
             p.compare_at_cents, p.stock, p.visible,
-            c.name AS category_name, c.icon AS category_icon, c.accent AS category_accent,
+            c.slug AS category_slug, c.name AS category_name, c.icon AS category_icon, c.accent AS category_accent,
             b.name AS brand_name
      FROM cart_items ci
      JOIN products p ON p.id = ci.product_id
@@ -83,6 +83,7 @@ export async function cartPayload(cart) {
     quantity: Number(row.quantity),
     lineTotalCents: Number(row.price_cents) * Number(row.quantity),
     stock: Number(row.stock),
+    categorySlug: row.category_slug,
     categoryName: row.category_name,
     categoryIcon: row.category_icon,
     categoryAccent: row.category_accent,

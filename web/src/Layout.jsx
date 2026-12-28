@@ -255,7 +255,7 @@ export default function Layout({ children }) {
               <ul className="drawer__list">
                 {cart.items.map((item) => (
                   <li key={item.id}>
-                    <ProductArt product={{ id: item.productId, category: { accent: item.categoryAccent, icon: item.categoryIcon }, brand: { name: item.brandName } }} size="thumb" label={false} />
+                    <ProductArt product={{ id: item.productId, category: { slug: item.categorySlug, accent: item.categoryAccent, icon: item.categoryIcon }, brand: { name: item.brandName } }} size="thumb" label={false} />
                     <div>
                       <Link to={`/product/${item.slug}`} onClick={() => setDrawer(false)}>{item.name}</Link>
                       <small>{money(item.priceCents)}</small>
