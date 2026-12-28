@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
+import { ProductCard } from '../ui.jsx';
 import { useToast } from '../store.jsx';
 import { Field, Glyph } from '../ui.jsx';
 
@@ -90,6 +91,36 @@ export function ContactPage() {
         <Field label="رسالتك"><textarea rows={5} required value={form.body} onChange={(event) => setForm({ ...form, body: event.target.value })} /></Field>
         <button className="btn btn--primary">ابعت الرسالة</button>
       </form>
+    </div>
+  );
+}
+
+export function BridePage() {
+  const [products, setProducts] = useState([]);
+  useEffect(() => {
+    api('/catalog/products?category=kitchen,home,lighting&perPage=24&sort=popular')
+      .then((data) => setProducts(data.products))
+      .catch(() => setProducts([]));
+  }, []);
+  return (
+    <div>
+      <section className="bride-hero">
+        <div className="wrap">
+          <span className="eyebrow eyebrow--light">جهاز العروسة</span>
+          <h1>جهاز كامل على رفّ واحد</h1>
+          <p>أطقم مطبخ، أدوات منزل، وإضاءة — اختار اللي يناسبك أو خد الطقم كامل. توصيل مجاني على طلبات الجهاز فوق ٨٠٠ ج.م.</p>
+          <div className="hero__actions">
+            <a href="/shop?category=kitchen" className="btn btn--primary">أدوات المطبخ</a>
+            <a href="/shop?category=home" className="btn btn--ghost btn--light">أدوات المنزل</a>
+          </div>
+        </div>
+      </section>
+      <div className="wrap section">
+        <h2>مختارات الجهاز</h2>
+        <div className="pgrid">
+          {products.map((product) => <ProductCard key={product.id} product={product} />)}
+        </div>
+      </div>
     </div>
   );
 }

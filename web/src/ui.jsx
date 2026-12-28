@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { discountPercent, money } from './api.js';
 import { useCart } from './store.jsx';
@@ -74,11 +75,31 @@ export function Stars({ value = 0, count, compact = false }) {
 
 export function ProductCard({ product, compact = false }) {
   const { add } = useCart();
+  const [slide, setSlide] = useState(0);
+  const [hover, setHover] = useState(false);
   const off = discountPercent(product.priceCents, product.compareAtCents);
+  const shots = [0, 1, 2];
   return (
-    <article className={`pcard ${compact ? 'pcard--compact' : ''}`}>
+    <article
+      className={`pcard ${compact ? 'pcard--compact' : ''}`}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => { setHover(false); setSlide(0); }}
+    >
       <Link to={`/product/${product.slug}`} className="pcard__media">
-        <ProductArt product={product} />
+        <ProductArt product={{ ...product, id: product.id + slide * 11 }} />
+        {hover && (
+          <span className="pcard__dots" onClick={(event) => event.preventDefault()}>
+            {shots.map((index) => (
+              <button
+                key={index}
+                type="button"
+                className={index === slide ? 'is-active' : ''}
+                onMouseEnter={() => setSlide(index)}
+                aria-label={`صورة ${index + 1}`}
+              />
+            ))}
+          </span>
+        )}
         <div className="pcard__badges">
           {off > 0 && <span className="chip chip--hot">خصم {off}%</span>}
           {product.isNew && <span className="chip chip--new">جديد</span>}

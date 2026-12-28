@@ -108,10 +108,10 @@ export default function Layout({ children }) {
           </form>
 
           <nav className="header__actions">
-            <Link to="/wishlist" className="icon-btn" aria-label="المفضلة"><Glyph name="sparkle" size={20} /></Link>
+            <Link to="/wishlist" className="header__action"><Glyph name="sparkle" size={19} /><span>المفضلة</span></Link>
             {user ? (
               <div className="account-menu">
-                <Link to="/account" className="icon-btn" aria-label="حسابي"><Glyph name="pen" size={20} /></Link>
+                <Link to="/account" className="header__action"><Glyph name="pen" size={19} /><span>حسابي</span></Link>
                 <div className="account-menu__pop">
                   <strong>{user.name}</strong>
                   <Link to="/account">حسابي وطلباتي</Link>
@@ -123,7 +123,8 @@ export default function Layout({ children }) {
               <Link to="/login" className="btn btn--ghost btn--sm">دخول</Link>
             )}
             <button className="cart-btn" onClick={() => setDrawer(true)} aria-label="السلة">
-              <Glyph name="bag" size={20} />
+              <Glyph name="bag" size={19} />
+              <span className="cart-btn__label">السلة</span>
               {cart.itemCount > 0 && <b>{cart.itemCount}</b>}
             </button>
           </nav>
@@ -149,7 +150,9 @@ export default function Layout({ children }) {
               </NavLink>
             ))}
             <Link to="/shop?onSale=true" className="catnav__link" style={{ color: 'var(--danger)' }}>العروض</Link>
-            <Link to="/shop?sort=newest" className="catnav__link">وصل حديثًا</Link>
+            <Link to="/bride" className="catnav__link">جهاز العروسة</Link>
+            <Link to="/about" className="catnav__link">من نحن</Link>
+            <Link to="/contact" className="catnav__link">تواصل معنا</Link>
           </div>
 
           {openMega && (

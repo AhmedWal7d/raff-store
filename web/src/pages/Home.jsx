@@ -11,6 +11,30 @@ const TRUST = [
   { icon: 'card', title: 'ضمان سنة', note: 'على الإلكترونيات' },
 ];
 
+const SLIDES = [
+  {
+    eyebrow: 'متجر مصري · 12 قسم · +120 منتج',
+    title: ['كل حاجة ليها', 'رَفّ', 'في مكان واحد'],
+    text: 'من الشاحن اللي بتنساه للفازة اللي بتغيّر شكل الأوضة. منتجات مختارة، أسعار واضحة، وتوصيل لباب البيت في 2-4 أيام.',
+    primary: { label: 'تسوّق دلوقتي', to: '/shop' },
+    secondary: { label: 'شوف العروض', to: '/shop?onSale=true' },
+  },
+  {
+    eyebrow: 'جهاز العروسة',
+    title: ['جهاز كامل', 'على رفّ', 'واحد'],
+    text: 'أطقم مطبخ وأدوات منزل وقطع ديكور — اختار القطع وحدها، أو خد الطقم كامل بسعر واحد وتوصيل مجاني.',
+    primary: { label: 'شوف جهاز العروسة', to: '/bride' },
+    secondary: { label: 'أدوات المطبخ', to: '/category/kitchen' },
+  },
+  {
+    eyebrow: 'عروض الأسبوع',
+    title: ['خصومات', 'لحد 20%', 'على مختارات'],
+    text: 'عروض بتتغير كل أسبوع على الإلكترونيات وأدوات المنزل، والكميات محدودة.',
+    primary: { label: 'كل العروض', to: '/shop?onSale=true' },
+    secondary: { label: 'الأكثر مبيعًا', to: '/shop?sort=popular' },
+  },
+];
+
 const TESTIMONIALS = [
   { name: 'سارة م.', city: 'المعادي', text: 'طلبت 3 حاجات وصلوا في يومين والتغليف كان نضيف جدًا. أول مرة أطلب أونلاين وأحس إن في حد بيهتم.', rating: 5 },
   { name: 'أحمد ع.', city: 'سموحة', text: 'الأسعار أحسن من المحلات اللي في المول، ونفس الموديل بالظبط. هطلب تاني أكيد.', rating: 5 },
@@ -42,6 +66,12 @@ export default function Home() {
   const [email, setEmail] = useState('');
   const { push } = useToast();
   const [endsAt] = useState(() => Date.now() + 1000 * 60 * 60 * 9);
+  const [slide, setSlide] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => setSlide((index) => (index + 1) % SLIDES.length), 6000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     api('/catalog/home').then(setData).catch(() => {});
@@ -66,19 +96,25 @@ export default function Home() {
       <section className="hero">
         <div className="wrap hero__grid">
           <div className="hero__copy">
-            <span className="eyebrow eyebrow--light">متجر مصري · 12 قسم · +70 منتج</span>
-            <h1>كل حاجة ليها <span>رَفّ</span> في مكان واحد</h1>
-            <p>من الشاحن اللي بتنساه للفازة اللي بتغيّر شكل الأوضة. منتجات مختارة، أسعار واضحة، وتوصيل لباب البيت في 2-4 أيام.</p>
+            <span className="eyebrow eyebrow--light">{SLIDES[slide].eyebrow}</span>
+            <h1>{SLIDES[slide].title[0]} <span>{SLIDES[slide].title[1]}</span> {SLIDES[slide].title[2]}</h1>
+            <p>{SLIDES[slide].text}</p>
             <div className="hero__actions">
-              <Link to="/shop" className="btn btn--primary">تسوّق دلوقتي</Link>
-              <Link to="/shop?onSale=true" className="btn btn--ghost btn--light">شوف العروض</Link>
+              <Link to={SLIDES[slide].primary.to} className="btn btn--primary">{SLIDES[slide].primary.label}</Link>
+              <Link to={SLIDES[slide].secondary.to} className="btn btn--ghost btn--light">{SLIDES[slide].secondary.label}</Link>
+            </div>
+            <div className="hero__dots">
+              {SLIDES.map((entry, index) => (
+                <button key={entry.eyebrow} type="button" className={index === slide ? 'is-active' : ''} onClick={() => setSlide(index)} aria-label={`سلايد ${index + 1}`} />
+              ))}
             </div>
             <div className="hero__stats">
-              <div><b>{data?.stats?.products ?? 72}</b><small>منتج متاح</small></div>
+              <div><b>{data?.stats?.products ?? 132}</b><small>منتج متاح</small></div>
               <div><b>{data?.stats?.categories ?? 12}</b><small>قسم</small></div>
               <div><b>4.8</b><small>تقييم العملاء</small></div>
             </div>
           </div>
+
           <div className="hero__visual">
             <div className="hero__card hero__card--a">
               <ProductArt product={data?.featured?.[0]} size="hero" />
@@ -111,6 +147,20 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <div className="marquee">
+        <div className="marquee__track">
+          {[...Array(2)].map((_, loop) => (
+            <span key={loop} style={{ display: 'flex', gap: '40px' }}>
+              <span>توصيل مجاني فوق ٨٠٠ ج.م</span><span>•</span>
+              <span>دفع بالكارت أو عند الاستلام</span><span>•</span>
+              <span>استرجاع خلال ١٤ يوم</span><span>•</span>
+              <span>+130 منتج في 12 قسم</span><span>•</span>
+              <span>ضمان سنة على الإلكترونيات</span><span>•</span>
+            </span>
+          ))}
+        </div>
+      </div>
 
       <section className="wrap section">
         <SectionHead eyebrow="مختار ليك" title="الأكثر مبيعًا" action="شوف الكل" href="/shop?sort=popular" />
@@ -186,6 +236,17 @@ export default function Home() {
             <div><b>2-4</b><small>أيام توصيل</small></div>
             <div><b>4.8/5</b><small>متوسط التقييم</small></div>
           </div>
+        </div>
+      </section>
+
+      <section className="wrap section">
+        <div className="banner">
+          <div className="banner__mark"><Glyph name="home" size={30} /></div>
+          <div className="banner__copy">
+            <h2>رَفّ — كل حاجة ليها مكان</h2>
+            <p>أكتر من 130 منتج مختار في 12 قسم، وتوصيل مجاني لأي طلب فوق ٨٠٠ ج.م.</p>
+          </div>
+          <Link to="/shop" className="btn btn--primary">اتفرج على كل حاجة</Link>
         </div>
       </section>
 

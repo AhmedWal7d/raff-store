@@ -475,3 +475,38 @@ input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chips a{padding:9px 16px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;font-weight:600;color:#2A2E45;background:#fff}
 .chips a:hover{border-color:var(--violet);color:var(--violet)}
+
+/* header actions with labels */
+.header__action{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink);background:#fff}
+.header__action:hover{border-color:var(--violet);color:var(--violet)}
+.cart-btn{width:auto;border-radius:999px;padding:0 16px;gap:8px;display:inline-flex;align-items:center;height:44px}
+.cart-btn__label{font-size:13px;font-weight:700}
+.cart-btn b{position:static;background:var(--amber);color:var(--ink);min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;font-size:11px}
+.pcard__dots{position:absolute;bottom:10px;inset-inline:0;display:flex;justify-content:center;gap:6px;z-index:3}
+.pcard__dots button{width:7px;height:7px;border-radius:50%;border:0;background:rgba(255,255,255,.55);padding:0}
+.pcard__dots button.is-active{background:#fff;width:18px;border-radius:999px}
+.hero__dots{display:flex;gap:8px;margin:6px 0 22px}
+.hero__dots button{width:26px;height:4px;border-radius:999px;border:0;background:rgba(255,255,255,.28);padding:0}
+.hero__dots button.is-active{background:var(--amber);width:40px}
+.banner{display:flex;align-items:center;gap:22px;background:linear-gradient(100deg,var(--ink),#2B1E6B 60%,var(--violet));color:#fff;border-radius:var(--r-lg);padding:26px 30px;flex-wrap:wrap}
+.banner__mark{display:grid;place-items:center;width:62px;height:62px;border-radius:18px;background:rgba(255,255,255,.12);color:var(--amber);flex:none}
+.banner__copy{flex:1;min-width:220px}
+.banner__copy h2{font-size:22px;margin-bottom:4px}
+.banner__copy p{color:rgba(255,255,255,.75);margin:0;font-size:14px}
+.banner .btn{background:var(--amber);color:var(--ink)}
+.bride-hero{background:radial-gradient(120% 120% at 20% 0%,#3B2AA8 0%,var(--ink) 60%);color:#fff;padding:56px 0}
+.bride-hero h1{font-size:clamp(28px,4vw,44px);margin-bottom:10px}
+.bride-hero p{color:rgba(255,255,255,.78);max-width:60ch}
+/* motion */
+@keyframes riseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.hero__card--a{animation:floaty 7s ease-in-out infinite}
+.hero__card--b{animation:floaty 9s ease-in-out infinite .6s}
+.hero__card--c{animation:floaty 8s ease-in-out infinite 1.2s}
+.section .section-head,.pcard,.catcard,.deal,.banner,.quote,.newsletter{animation:riseIn .5s ease both}
+.pcard{transition:transform .22s ease,box-shadow .22s ease}
+.catcard{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.btn{transition:transform .16s ease,background .16s ease,box-shadow .16s ease}
+.marquee{overflow:hidden;background:var(--violet);color:#fff}
+.marquee__track{display:flex;gap:40px;padding:10px 0;white-space:nowrap;animation:slide 26s linear infinite;font-size:13px;font-weight:600}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}

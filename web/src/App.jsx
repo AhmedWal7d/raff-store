@@ -5,7 +5,7 @@ import Shop from './pages/Shop.jsx';
 import Product from './pages/Product.jsx';
 import { CartPage, CheckoutPage, ResultPage } from './pages/Checkout.jsx';
 import { AccountPage, LoginPage, RegisterPage, WishlistPage, TrackPage } from './pages/Account.jsx';
-import { AboutPage, ContactPage, FaqPage, NotFound, ShippingPage } from './pages/Static.jsx';
+import { AboutPage, BridePage, ContactPage, FaqPage, NotFound, ShippingPage } from './pages/Static.jsx';
 import Admin from './admin/Admin.jsx';
 
 export default function App() {
@@ -30,6 +30,7 @@ export default function App() {
               <Route path="/account" element={<AccountPage />} />
               <Route path="/wishlist" element={<WishlistPage />} />
               <Route path="/track" element={<TrackPage />} />
+              <Route path="/bride" element={<BridePage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/shipping" element={<ShippingPage />} />
               <Route path="/faq" element={<FaqPage />} />
