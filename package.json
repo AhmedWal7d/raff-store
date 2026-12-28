@@ -1,0 +1,23 @@
+{
+  "name": "raff-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "رَفّ — متجر إلكتروني شامل: Express 5 + PostgreSQL + React RTL",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "npm --prefix web install --include=dev && npm --prefix web run build",
+    "start": "node server/src/server.js",
+    "dev:api": "npm --prefix server run dev",
+    "dev:web": "npm --prefix web run dev",
+    "migrate": "node server/src/db/migrate.js",
+    "seed": "node server/src/db/seed.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^5.1.0",
+    "helmet": "^7.2.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1"
+  }
+}
