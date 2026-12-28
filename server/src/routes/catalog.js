@@ -82,7 +82,7 @@ router.get('/catalog/products', async (req, res) => {
         where.push(`c.slug = ${push(categorySlug)}`);
         const ors = rule.match.map((keyword) => {
           const index = push(`%${keyword}%`);
-          return `(p.name ILIKE $${index} OR p.subtitle ILIKE $${index})`;
+          return `(p.name ILIKE ${index} OR p.subtitle ILIKE ${index})`;
         });
         where.push(`(${ors.join(' OR ')})`);
       }
@@ -113,7 +113,6 @@ router.get('/catalog/products', async (req, res) => {
   const orderBy = sorts[String(req.query.sort || '')] || 'p.featured DESC, p.sold_count DESC';
 
   const whereSql = `WHERE ${where.join(' AND ')}`;
-  if (req.query.sql === '1') return res.json({ whereSql, params });
   const totalResult = await query(
     `SELECT count(*)::int AS total ${PRODUCT_FROM} ${whereSql}`,
     params,
@@ -228,18 +227,16 @@ router.get('/catalog/suggest', async (req, res) => {
   const clause = terms
     .map((word) => {
       const index = push(`%${word}%`);
-      return `(p.name ILIKE $${index} OR p.subtitle ILIKE $${index} OR c.name ILIKE $${index} OR b.name ILIKE $${index})`;
+      return `(p.name ILIKE ${index} OR p.subtitle ILIKE ${index} OR c.name ILIKE ${index} OR b.name ILIKE ${index})`;
     })
     .join(' AND ');
   const exact = push(`%${term}%`);
 
   const productSql = `SELECT ${PRODUCT_COLUMNS} ${PRODUCT_FROM}
        WHERE p.visible AND ${clause}
-       ORDER BY (p.name ILIKE $${exact}) DESC, (p.stock > 0) DESC, p.sold_count DESC
+       ORDER BY (p.name ILIKE ${exact}) DESC, (p.stock > 0) DESC, p.sold_count DESC
        LIMIT 8`;
   const totalSql = `SELECT count(*)::int AS total ${PRODUCT_FROM} WHERE p.visible AND ${clause}`;
-  if (req.query.sql === '1') return res.json({ productSql, totalSql, params, exact });
-
   const [products, total, categories] = await Promise.all([
     query(productSql, params),
     query(totalSql, params.slice(0, terms.length)),

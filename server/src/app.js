@@ -117,8 +117,6 @@ app.use((err, _req, res, _next) => {
   if (status >= 500) console.error('[api] error', err);
   res.status(status).json({
     error: status >= 500 ? 'حدث خطأ غير متوقع، حاول تاني' : err.message,
-    debugDetail: err.message,
-    debugCode: err.code,
     ...(err.details ? { details: err.details } : {}),
   });
 });
