@@ -1,15 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { api, money } from './api.js';
 import { useAuth, useCart } from './store.jsx';
 import { Glyph, ProductArt } from './ui.jsx';
-
-const NAV_GROUPS = [
-  { title: 'تكنولوجي', items: [['electronics', 'إلكترونيات', 'chip'], ['audio', 'صوتيات', 'audio'], ['wearables', 'ساعات ولياقة', 'watch']] },
-  { title: 'البيت والمطبخ', items: [['kitchen', 'مطبخ', 'pot'], ['home', 'منزل وديكور', 'home'], ['lighting', 'إضاءة', 'bulb']] },
-  { title: 'لايف ستايل', items: [['bags', 'حقائب', 'bag'], ['fitness', 'رياضة', 'dumbbell'], ['beauty', 'عناية شخصية', 'sparkle']] },
-  { title: 'متنوّع', items: [['office', 'مكتب وقرطاسية', 'pen'], ['kids', 'أطفال وألعاب', 'teddy'], ['pets', 'حيوانات أليفة', 'paw']] },
-];
 
 const STATIC_LINKS = [
   { to: '/about', label: 'عن رَفّ' },
@@ -17,12 +10,20 @@ const STATIC_LINKS = [
   { to: '/contact', label: 'اتصل بنا' },
 ];
 
+const CLOSE_DELAY = 260;
+
 export default function Layout({ children }) {
   const [categories, setCategories] = useState([]);
+  const [subnav, setSubnav] = useState({ groups: [], offers: null, bride: null });
   const [query, setQuery] = useState('');
-  const [suggest, setSuggest] = useState({ products: [], categories: [] });
-  const [openMega, setOpenMega] = useState(false);
+  const [suggest, setSuggest] = useState({ products: [], categories: [], total: 0 });
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [cursor, setCursor] = useState(-1);
+  const [openNav, setOpenNav] = useState(null);
   const [menu, setMenu] = useState(false);
+  const closeTimer = useRef(null);
+  const searchBox = useRef(null);
   const { user, logout } = useAuth();
   const { cart, drawer, setDrawer, setQuantity, remove } = useCart();
   const navigate = useNavigate();
@@ -30,32 +31,145 @@ export default function Layout({ children }) {
 
   useEffect(() => {
     api('/catalog/categories').then((data) => setCategories(data.categories)).catch(() => {});
+    api('/catalog/subnav').then((data) => setSubnav(data)).catch(() => {});
   }, []);
 
   useEffect(() => {
     setDrawer(false);
     setMenu(false);
-    setOpenMega(false);
+    setOpenNav(null);
+    setSearchOpen(false);
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
+
+  // --- type-ahead ---------------------------------------------------------
   useEffect(() => {
-    if (query.trim().length < 2) {
-      setSuggest({ products: [], categories: [] });
-      return;
+    const term = query.trim();
+    if (term.length < 2) {
+      setSuggest({ products: [], categories: [], total: 0 });
+      setSearching(false);
+      return undefined;
     }
+    setSearching(true);
     const timer = setTimeout(() => {
-      api(`/catalog/suggest?q=${encodeURIComponent(query.trim())}`).then(setSuggest).catch(() => {});
-    }, 220);
+      api(`/catalog/suggest?q=${encodeURIComponent(term)}`)
+        .then((data) => setSuggest({ products: data.products || [], categories: data.categories || [], total: data.total || 0 }))
+        .catch(() => setSuggest({ products: [], categories: [], total: 0 }))
+        .finally(() => setSearching(false));
+    }, 140);
     return () => clearTimeout(timer);
   }, [query]);
 
+  useEffect(() => {
+    setCursor(-1);
+  }, [suggest]);
+
+  useEffect(() => {
+    const onDown = (event) => {
+      if (searchBox.current && !searchBox.current.contains(event.target)) setSearchOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, []);
+
+  const rows = useMemo(
+    () => [
+      ...suggest.categories.map((category) => ({ kind: 'category', key: `c-${category.slug}`, to: `/category/${category.slug}`, data: category })),
+      ...suggest.products.map((product) => ({ kind: 'product', key: `p-${product.id}`, to: `/product/${product.slug}`, data: product })),
+    ],
+    [suggest],
+  );
+
+  const goTo = (to) => {
+    setSearchOpen(false);
+    setQuery('');
+    setSuggest({ products: [], categories: [], total: 0 });
+    navigate(to);
+  };
+
   const submitSearch = (event) => {
     event.preventDefault();
-    if (!query.trim()) return;
-    navigate(`/search?q=${encodeURIComponent(query.trim())}`);
-    setQuery('');
-    setSuggest({ products: [], categories: [] });
+    const term = query.trim();
+    if (!term) return;
+    if (cursor >= 0 && rows[cursor]) {
+      goTo(rows[cursor].to);
+      return;
+    }
+    goTo(`/search?q=${encodeURIComponent(term)}`);
+  };
+
+  const onSearchKey = (event) => {
+    if (event.key === 'Escape') {
+      setSearchOpen(false);
+      return;
+    }
+    if (!rows.length) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setCursor((value) => (value + 1) % rows.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setCursor((value) => (value <= 0 ? rows.length - 1 : value - 1));
+    }
+  };
+
+  // --- nav hover ----------------------------------------------------------
+  const openMenu = (key) => {
+    clearTimeout(closeTimer.current);
+    setOpenNav(key);
+  };
+  const closeMenuSoon = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpenNav(null), CLOSE_DELAY);
+  };
+
+  const navItems = useMemo(() => {
+    const groupFor = (slug) => subnav.groups.find((group) => group.slug === slug) || null;
+    const items = categories.slice(0, 8).map((category) => ({
+      key: category.slug,
+      label: category.name,
+      to: `/category/${category.slug}`,
+      group: groupFor(category.slug),
+      categorySlug: category.slug,
+    }));
+    items.push({ key: 'offers', label: 'العروض', to: '/shop?onSale=true', group: subnav.offers, danger: true });
+    items.push({ key: 'bride', label: 'جهاز العروسة', to: '/bride', group: subnav.bride });
+    items.push({ key: 'about', label: 'من نحن', to: '/about' });
+    items.push({ key: 'contact', label: 'تواصل معنا', to: '/contact' });
+    return items;
+  }, [categories, subnav]);
+
+  const subHref = (item, sub) => {
+    if (item.key === 'offers') return sub.href;
+    if (item.key === 'bride') return `/shop?category=${sub.category}`;
+    return `/shop?category=${item.categorySlug}&sub=${item.categorySlug}:${sub.slug}`;
+  };
+
+  const renderPanel = (item) => {
+    if (!item.group || !item.group.subs || item.group.subs.length === 0) return null;
+    return (
+      <div className="subpanel" onMouseEnter={() => openMenu(item.key)}>
+        <div className="subpanel__card">
+          <div className="subpanel__head">
+            <b>{item.group.name}</b>
+            <span>{item.group.total ? `${item.group.total} منتج` : ''}</span>
+          </div>
+          <div className="subpanel__list">
+            {item.group.subs.map((sub) => (
+              <Link key={sub.slug} to={subHref(item, sub)} onClick={() => setOpenNav(null)}>
+                <span>{sub.name}</span>
+                {sub.count ? <small>{sub.count}</small> : null}
+              </Link>
+            ))}
+          </div>
+          <Link className="subpanel__all" to={item.to} onClick={() => setOpenNav(null)}>
+            كل {item.group.name} ←
+          </Link>
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -81,28 +195,74 @@ export default function Layout({ children }) {
             <span className="logo__text">رَفّ<em>Raff</em></span>
           </Link>
 
-          <form className="search" onSubmit={submitSearch}>
+          <form className={`search ${searchOpen ? 'is-open' : ''}`} onSubmit={submitSearch} ref={searchBox}>
             <input
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setSearchOpen(true);
+              }}
+              onFocus={() => setSearchOpen(true)}
+              onKeyDown={onSearchKey}
               placeholder="دوّر على منتج، ماركة، أو قسم…"
               aria-label="بحث"
+              autoComplete="off"
+              role="combobox"
+              aria-expanded={searchOpen}
+              aria-controls="search-suggest"
             />
-            <button type="submit" aria-label="ابحث"><Glyph name="box" size={18} /></button>
-            {suggest.products.length > 0 && (
-              <div className="suggest">
-                {suggest.categories.map((category) => (
-                  <Link key={category.slug} to={`/category/${category.slug}`} className="suggest__cat">
-                    <Glyph name={category.icon} size={16} /> {category.name}
-                  </Link>
-                ))}
-                {suggest.products.map((product) => (
-                  <Link key={product.id} to={`/product/${product.slug}`} className="suggest__item">
-                    <ProductArt product={product} size="thumb" label={false} />
-                    <span>{product.name}</span>
-                    <b>{money(product.priceCents)}</b>
-                  </Link>
-                ))}
+            <button type="submit" aria-label="ابحث"><Glyph name="search" size={18} /></button>
+
+            {searchOpen && query.trim().length >= 2 && (
+              <div className="suggest" id="search-suggest" role="listbox">
+                {rows.length === 0 ? (
+                  <p className="suggest__empty">
+                    {searching ? 'بندوّر…' : `مفيش نتائج لـ "${query.trim()}"، جرّب كلمة تانية.`}
+                  </p>
+                ) : (
+                  <>
+                    {suggest.categories.length > 0 && (
+                      <div className="suggest__cats">
+                        {suggest.categories.map((category, index) => (
+                          <button
+                            key={category.slug}
+                            type="button"
+                            className={`suggest__chip ${cursor === index ? 'is-active' : ''}`}
+                            onMouseEnter={() => setCursor(index)}
+                            onClick={() => goTo(`/category/${category.slug}`)}
+                          >
+                            <Glyph name={category.icon} size={14} /> {category.name}
+                            <small>{category.productCount}</small>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {suggest.products.map((product, index) => {
+                      const position = suggest.categories.length + index;
+                      return (
+                        <button
+                          key={product.id}
+                          type="button"
+                          role="option"
+                          aria-selected={cursor === position}
+                          className={`suggest__item ${cursor === position ? 'is-active' : ''}`}
+                          onMouseEnter={() => setCursor(position)}
+                          onClick={() => goTo(`/product/${product.slug}`)}
+                        >
+                          <ProductArt product={product} size="thumb" label={false} />
+                          <span className="suggest__text">
+                            <span>{product.name}</span>
+                            <small>{product.category?.name}{product.inStock ? '' : ' · خلص'}</small>
+                          </span>
+                          <b>{money(product.priceCents)}</b>
+                        </button>
+                      );
+                    })}
+                    <button type="button" className="suggest__all" onClick={() => goTo(`/search?q=${encodeURIComponent(query.trim())}`)}>
+                      شوف كل النتائج {suggest.total ? `(${suggest.total})` : ''} ←
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </form>
@@ -130,60 +290,81 @@ export default function Layout({ children }) {
           </nav>
         </div>
 
-        <div className="catnav" onMouseLeave={() => setOpenMega(false)}>
+        <div className="catnav" onMouseLeave={closeMenuSoon}>
           <div className="wrap catnav__inner">
-            <button
-              className="catnav__all"
-              onMouseEnter={() => setOpenMega(true)}
-              onClick={() => setOpenMega((v) => !v)}
-            >
-              <Glyph name="box" size={16} /> كل الأقسام
-            </button>
-            {categories.slice(0, 8).map((category) => (
-              <NavLink
-                key={category.slug}
-                to={`/category/${category.slug}`}
-                className="catnav__link"
-                onMouseEnter={() => setOpenMega(false)}
+            <div className="catnav__item" onMouseEnter={() => openMenu('all')}>
+              <button
+                type="button"
+                className={`catnav__all ${openNav === 'all' ? 'is-open' : ''}`}
+                onClick={() => setOpenNav((value) => (value === 'all' ? null : 'all'))}
+                aria-expanded={openNav === 'all'}
               >
-                {category.name}
-              </NavLink>
-            ))}
-            <Link to="/shop?onSale=true" className="catnav__link" style={{ color: 'var(--danger)' }}>العروض</Link>
-            <Link to="/bride" className="catnav__link">جهاز العروسة</Link>
-            <Link to="/about" className="catnav__link">من نحن</Link>
-            <Link to="/contact" className="catnav__link">تواصل معنا</Link>
-          </div>
-
-          {openMega && (
-            <div className="catnav__panel">
-              <div className="catnav__panel-head">
-                <b>كل الأقسام</b>
-                <Link to="/shop" onClick={() => setOpenMega(false)}>كل المنتجات ←</Link>
-              </div>
-              <div className="catnav__list">
-                {categories.map((category) => (
-                  <Link key={category.slug} to={`/category/${category.slug}`} onClick={() => setOpenMega(false)}>
-                    <Glyph name={category.icon} size={15} />
-                    <span>{category.name}</span>
-                    <small>{category.productCount}</small>
-                  </Link>
-                ))}
-              </div>
-              <div className="catnav__panel-foot">
-                <Link to="/shop?onSale=true" onClick={() => setOpenMega(false)}>العروض</Link>
-                <Link to="/bride" onClick={() => setOpenMega(false)}>جهاز العروسة</Link>
-                <Link to="/shop?sort=newest" onClick={() => setOpenMega(false)}>وصل حديثًا</Link>
-              </div>
+                <Glyph name="box" size={16} /> كل الأقسام <Glyph name="chev" size={13} />
+              </button>
+              {openNav === 'all' && (
+                <div className="subpanel" onMouseEnter={() => openMenu('all')}>
+                  <div className="subpanel__card subpanel__card--mega">
+                    <div className="catnav__panel-head">
+                      <b>كل الأقسام</b>
+                      <Link to="/shop" onClick={() => setOpenNav(null)}>كل المنتجات ←</Link>
+                    </div>
+                    <div className="catnav__list">
+                      {categories.map((category) => (
+                        <Link key={category.slug} to={`/category/${category.slug}`} onClick={() => setOpenNav(null)}>
+                          <Glyph name={category.icon} size={15} />
+                          <span>{category.name}</span>
+                          <small>{category.productCount}</small>
+                        </Link>
+                      ))}
+                    </div>
+                    <div className="catnav__panel-foot">
+                      <Link to="/shop?onSale=true" onClick={() => setOpenNav(null)}>العروض</Link>
+                      <Link to="/bride" onClick={() => setOpenNav(null)}>جهاز العروسة</Link>
+                      <Link to="/shop?sort=newest" onClick={() => setOpenNav(null)}>وصل حديثًا</Link>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
-          )}
+
+            {navItems.map((item) => (
+              <div
+                key={item.key}
+                className="catnav__item"
+                onMouseEnter={() => (item.group && item.group.subs?.length ? openMenu(item.key) : closeMenuSoon())}
+              >
+                <NavLink
+                  to={item.to}
+                  className={`catnav__link ${openNav === item.key ? 'is-open' : ''}`}
+                  style={item.danger ? { color: 'var(--danger)' } : undefined}
+                  onClick={() => setOpenNav(null)}
+                >
+                  {item.label}
+                  {item.group && item.group.subs?.length ? <Glyph name="chev" size={12} className="catnav__caret" /> : null}
+                </NavLink>
+                {openNav === item.key && renderPanel(item)}
+              </div>
+            ))}
+          </div>
         </div>
 
         {menu && (
           <div className="wrap mobile-menu">
-            {categories.map((category) => (
-              <Link key={category.slug} to={`/category/${category.slug}`}>{category.name}</Link>
-            ))}
+            {categories.map((category) => {
+              const group = subnav.groups.find((entry) => entry.slug === category.slug);
+              return (
+                <div key={category.slug} className="mobile-menu__group">
+                  <Link to={`/category/${category.slug}`}>{category.name}</Link>
+                  {group?.subs?.length ? (
+                    <div className="mobile-menu__subs">
+                      {group.subs.map((sub) => (
+                        <Link key={sub.slug} to={`/shop?category=${category.slug}&sub=${category.slug}:${sub.slug}`}>{sub.name}</Link>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
             {STATIC_LINKS.map((link) => <Link key={link.to} to={link.to}>{link.label}</Link>)}
           </div>
         )}

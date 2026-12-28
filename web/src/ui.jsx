@@ -21,6 +21,8 @@ export const GLYPHS = {
   shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zM9 12l2 2 4-4',
   refresh: 'M4 12a8 8 0 0113-6M20 12a8 8 0 01-13 6M17 3v3h-3M7 21v-3h3',
   card: 'M3 7h18v10H3zM3 11h18M6 15h4',
+  search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16.6 16.6L21 21',
+  chev: 'M6 9l6 6 6-6',
 };
 
 export function Glyph({ name = 'box', size = 24, stroke = 1.7, className = '' }) {

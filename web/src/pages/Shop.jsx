@@ -13,6 +13,12 @@ const SORTS = [
   ['discount', 'أكبر خصم'],
 ];
 
+let subnavPromise = null;
+const loadSubnav = () => {
+  if (!subnavPromise) subnavPromise = api('/catalog/subnav').catch(() => ({ groups: [] }));
+  return subnavPromise;
+};
+
 export default function Shop({ mode }) {
   const { slug } = useParams();
   const [params, setParams] = useSearchParams();
@@ -20,12 +26,14 @@ export default function Shop({ mode }) {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [subnav, setSubnav] = useState([]);
 
   const query = params.toString();
   const category = mode === 'category' ? slug : params.get('category') || '';
 
   useEffect(() => {
     api('/catalog/categories').then((result) => setCategories(result.categories)).catch(() => {});
+    loadSubnav().then((result) => setSubnav(result.groups || []));
   }, []);
 
   useEffect(() => {
@@ -43,10 +51,19 @@ export default function Shop({ mode }) {
     [categories, category],
   );
 
+  const subParam = params.get('sub') || '';
+  const subSlug = subParam.includes(':') ? subParam.split(':')[1] : subParam;
+  const subGroup = useMemo(() => subnav.find((group) => group.slug === category) || null, [subnav, category]);
+  const activeSub = useMemo(
+    () => (subGroup && subSlug ? subGroup.subs.find((sub) => sub.slug === subSlug) : null),
+    [subGroup, subSlug],
+  );
+
   const setParam = (key, value) => {
     const next = new URLSearchParams(params);
     if (value === '' || value === null || value === undefined) next.delete(key);
     else next.set(key, value);
+    if (key === 'category') next.delete('sub');
     next.delete('page');
     setParams(next, { replace: true });
   };
@@ -64,12 +81,12 @@ export default function Shop({ mode }) {
     <div className="wrap shop">
       <nav className="crumbs">
         <Link to="/">الرئيسية</Link><span>/</span>
-        {activeCategory ? <b>{activeCategory.name}</b> : <b>{params.get('q') ? `نتائج البحث عن "${params.get('q')}"` : 'كل المنتجات'}</b>}
+        {activeCategory ? <b>{activeCategory.name}{activeSub ? ` / ${activeSub.name}` : ''}</b> : <b>{params.get('q') ? `نتائج البحث عن "${params.get('q')}"` : 'كل المنتجات'}</b>}
       </nav>
 
       <SectionHead
         eyebrow={activeCategory ? `${activeCategory.productCount} منتج` : 'المتجر'}
-        title={activeCategory?.name || (params.get('q') ? `بحث: ${params.get('q')}` : 'كل المنتجات')}
+        title={activeSub && activeCategory ? `${activeCategory.name} · ${activeSub.name}` : activeCategory?.name || (params.get('q') ? `بحث: ${params.get('q')}` : 'كل المنتجات')}
       />
 
       <div className="shop__layout">
@@ -88,6 +105,23 @@ export default function Shop({ mode }) {
               </button>
             ))}
           </div>
+
+          {subGroup?.subs?.length ? (
+            <div className="filters__group">
+              <h4>تحت {subGroup.name}</h4>
+              <button className={`filters__link ${!subSlug ? 'is-active' : ''}`} onClick={() => setParam('sub', '')}>كل {subGroup.name}</button>
+              {subGroup.subs.map((sub) => (
+                <button
+                  key={sub.slug}
+                  className={`filters__link ${subSlug === sub.slug ? 'is-active' : ''}`}
+                  onClick={() => setParam('sub', `${category}:${sub.slug}`)}
+                >
+                  <span>{sub.name}</span>
+                  <small>{sub.count}</small>
+                </button>
+              ))}
+            </div>
+          ) : null}
 
           <div className="filters__group">
             <h4>الماركة</h4>

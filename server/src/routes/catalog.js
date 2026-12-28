@@ -3,6 +3,7 @@ import { query } from '../db/pool.js';
 import { requireAuth } from '../middleware/auth.js';
 import { ApiError, clean, toInt } from '../utils/http.js';
 import { serializeProduct, PRODUCT_COLUMNS, PRODUCT_FROM } from '../utils/serialize.js';
+import { SUBNAV, MORE_SUB, OFFERS_SUBS, BRIDE_SUBS, classify, rulesFor } from '../data/subnav.js';
 
 const router = Router();
 
@@ -59,6 +60,33 @@ router.get('/catalog/products', async (req, res) => {
   if (req.query.category) {
     const list = String(req.query.category).split(',').map((value) => value.trim()).filter(Boolean);
     where.push(`c.slug = ANY(${push(list)})`);
+  }
+  if (req.query.sub) {
+    // sub arrives as "category:sub" from the nav, or bare when a category is set.
+    const [maybeCat, maybeSub] = String(req.query.sub).split(':');
+    const categorySlug = maybeSub ? maybeCat : String(req.query.category || '').split(',')[0].trim();
+    const subSlug = maybeSub || maybeCat;
+    if (subSlug === MORE_SUB.slug) {
+      // "متنوّع": visible products of the category that match no sub-category rule.
+      const { rows: allRows } = await query(
+        `SELECT p.id, p.name, p.subtitle, c.slug AS category_slug ${PRODUCT_FROM} WHERE p.visible`,
+      );
+      const loose = allRows
+        .filter((row) => (!categorySlug || row.category_slug === categorySlug) && !classify(row.category_slug, `${row.name} ${row.subtitle || ''}`))
+        .map((row) => Number(row.id));
+      where.push(`c.slug = ${push(categorySlug)}`);
+      where.push(loose.length ? `p.id = ANY(${push(loose)})` : 'false');
+    } else {
+      const rule = rulesFor(categorySlug, subSlug);
+      if (rule) {
+        where.push(`c.slug = ${push(categorySlug)}`);
+        const ors = rule.match.map((keyword) => {
+          const index = push(`%${keyword}%`);
+          return `(p.name ILIKE $${index} OR p.subtitle ILIKE $${index})`;
+        });
+        where.push(`(${ors.join(' OR ')})`);
+      }
+    }
   }
   if (req.query.brand) {
     const list = String(req.query.brand).split(',').map((value) => value.trim()).filter(Boolean);
@@ -131,21 +159,102 @@ router.get('/catalog/products', async (req, res) => {
   });
 });
 
+router.get('/catalog/subnav', async (_req, res) => {
+  const { rows } = await query(
+    `SELECT p.name, p.subtitle, c.slug AS category_slug, c.name AS category_name, c.icon AS category_icon
+     FROM products p JOIN categories c ON c.id = p.category_id
+     WHERE p.visible`,
+  );
+
+  const groups = new Map();
+  for (const row of rows) {
+    if (!groups.has(row.category_slug)) {
+      groups.set(row.category_slug, {
+        slug: row.category_slug,
+        name: row.category_name,
+        icon: row.category_icon,
+        total: 0,
+        subs: (SUBNAV[row.category_slug] || []).map((rule) => ({ slug: rule.slug, name: rule.name, count: 0 })),
+        loose: 0,
+      });
+    }
+    const group = groups.get(row.category_slug);
+    group.total += 1;
+    const rule = classify(row.category_slug, `${row.name} ${row.subtitle || ''}`);
+    if (rule) {
+      const sub = group.subs.find((entry) => entry.slug === rule.slug);
+      if (sub) sub.count += 1;
+    } else {
+      group.loose += 1;
+    }
+  }
+
+  const list = [...groups.values()].map((group) => {
+    const subs = group.subs.filter((sub) => sub.count > 0);
+    if (group.loose > 0) subs.push({ ...MORE_SUB, count: group.loose });
+    return { slug: group.slug, name: group.name, icon: group.icon, total: group.total, subs };
+  });
+  const byCategory = new Map(list.map((group) => [group.slug, group]));
+
+  res.json({
+    groups: list,
+    offers: { slug: 'offers', name: 'العروض', subs: OFFERS_SUBS },
+    bride: {
+      slug: 'bride',
+      name: 'جهاز العروسة',
+      subs: BRIDE_SUBS.map((sub) => ({
+        slug: sub.slug,
+        name: sub.name,
+        category: sub.category,
+        count: byCategory.get(sub.category)?.total || 0,
+      })),
+    },
+  });
+});
+
+// Type-ahead: every word the visitor types has to match somewhere in the product,
+// so "شاحن سريع" narrows instead of widening. Products come back ready to open.
 router.get('/catalog/suggest', async (req, res) => {
-  const term = clean(req.query.q, 60);
-  if (term.length < 2) return res.json({ products: [], categories: [] });
-  const like = `%${term}%`;
-  const products = await query(
-    `SELECT ${PRODUCT_COLUMNS} ${PRODUCT_FROM}
-     WHERE p.visible AND (p.name ILIKE $1 OR p.subtitle ILIKE $1 OR c.name ILIKE $1)
-     ORDER BY p.sold_count DESC LIMIT 6`,
-    [like],
-  );
-  const categories = await query(
-    `SELECT slug, name, icon FROM categories WHERE visible AND name ILIKE $1 LIMIT 4`,
-    [like],
-  );
-  res.json({ products: products.rows.map(serializeProduct), categories: categories.rows });
+  const term = clean(req.query.q, 60).trim();
+  if (term.length < 2) return res.json({ products: [], categories: [], total: 0 });
+
+  const terms = term.split(/\s+/).filter(Boolean).slice(0, 4);
+  const params = [];
+  const push = (value) => {
+    params.push(value);
+    return `$${params.length}`;
+  };
+  const clause = terms
+    .map((word) => {
+      const index = push(`%${word}%`);
+      return `(p.name ILIKE $${index} OR p.subtitle ILIKE $${index} OR c.name ILIKE $${index} OR b.name ILIKE $${index})`;
+    })
+    .join(' AND ');
+  const exact = push(`%${term}%`);
+
+  const [products, total, categories] = await Promise.all([
+    query(
+      `SELECT ${PRODUCT_COLUMNS} ${PRODUCT_FROM}
+       WHERE p.visible AND ${clause}
+       ORDER BY (p.name ILIKE $${exact}) DESC, (p.stock > 0) DESC, p.sold_count DESC
+       LIMIT 8`,
+      params,
+    ),
+    query(`SELECT count(*)::int AS total ${PRODUCT_FROM} WHERE p.visible AND ${clause}`, params),
+    query(
+      `SELECT c.slug, c.name, c.icon, count(p.id)::int AS product_count
+       FROM categories c LEFT JOIN products p ON p.category_id = c.id AND p.visible
+       WHERE c.visible AND c.name ILIKE $1
+       GROUP BY c.slug, c.name, c.icon ORDER BY product_count DESC LIMIT 3`,
+      [`%${term}%`],
+    ),
+  ]);
+
+  res.json({
+    products: products.rows.map(serializeProduct),
+    categories: categories.rows.map((row) => ({ ...row, productCount: Number(row.product_count) })),
+    total: total.rows[0].total,
+  });
 });
 
 router.get('/catalog/home', async (_req, res) => {
