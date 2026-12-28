@@ -99,13 +99,16 @@ app.use(
   express.static(webDist, {
     index: false,
     setHeaders: (res, path) => {
-      if (path.endsWith('index.html')) res.setHeader('Cache-Control', 'no-cache');
-      else res.setHeader('Cache-Control', 'public, max-age=3600');
+      if (path.endsWith('index.html')) res.setHeader('Cache-Control', 'no-store, must-revalidate');
+      else res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     },
   }),
 );
 
 app.get(/^\/(?!api\/).*/, (_req, res, next) => {
+  // the SPA shell must never be cached: it names the hashed bundle, and a stale
+  // copy points at an asset the new deployment no longer ships (blank page).
+  res.setHeader('Cache-Control', 'no-store, must-revalidate');
   res.sendFile(join(webDist, 'index.html'), (err) => (err ? next(err) : undefined));
 });
 
