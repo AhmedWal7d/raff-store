@@ -249,17 +249,6 @@ export default function Home() {
       </section>
 
       <section className="wrap section">
-        <div className="banner">
-          <div className="banner__mark"><Glyph name="home" size={30} /></div>
-          <div className="banner__copy">
-            <h2>رَفّ — كل حاجة ليها مكان</h2>
-            <p>أكتر من 130 منتج مختار في 12 قسم، وتوصيل مجاني لأي طلب فوق ٨٠٠ ج.م.</p>
-          </div>
-          <Link to="/shop" className="btn btn--primary">اتفرج على كل حاجة</Link>
-        </div>
-      </section>
-
-      <section className="wrap section">
         <SectionHead eyebrow="وصل حديثًا" title="أحدث الإضافات" action="عرض الكل" href="/shop?sort=newest" />
         <Rail>{(data?.newArrivals || []).slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)}</Rail>
       </section>

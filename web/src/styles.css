@@ -763,3 +763,10 @@ body{background:#fff}
 .midbanner__copy p{color:#4B5563;margin:0;max-width:46ch}
 .midbanner__actions{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
 @media (max-width:760px){.midbanner{grid-template-columns:1fr}.midbanner__media{min-height:200px}.midbanner__copy{padding:22px}}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.pcard__mediawrap{border:0;border-radius:0}
+.pcard__body{padding:12px 12px 14px}
+.pcard:hover{box-shadow:0 22px 44px -28px rgba(14,16,32,.4)}
+.railwrap{padding:0 4px}
+.rail--cards{padding-bottom:2px}
+.pcard__shots{border-radius:0}
