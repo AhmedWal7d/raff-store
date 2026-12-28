@@ -6,11 +6,11 @@ import { createIntention, hmacFromCallback, hmacFromRedirect, safeEqual, isPaymo
 
 const router = Router();
 
-router.get('/payments/config', (_req, res) => {
+router.get('/config', (_req, res) => {
   res.json({ cardEnabled: isPaymobConfigured(), codEnabled: true, currency: 'EGP' });
 });
 
-router.post('/payments/paymob/intent', async (req, res) => {
+router.post('/paymob/intent', async (req, res) => {
   const ref = clean(req.body?.reference, 40).toUpperCase();
   const { rows } = await query('SELECT * FROM orders WHERE reference = $1', [ref]);
   const order = rows[0];
@@ -59,7 +59,7 @@ const markFailed = async (ref, note) => {
   }
 };
 
-router.get('/payments/paymob/return', async (req, res) => {
+router.get('/paymob/return', async (req, res) => {
   const ref = String(req.query.ref || req.query.merchant_order_id || '').toUpperCase();
   const params = req.query || {};
   const valid = safeEqual(hmacFromRedirect(params), params.hmac);
@@ -74,7 +74,7 @@ router.get('/payments/paymob/return', async (req, res) => {
   res.redirect(`/checkout/result?ref=${encodeURIComponent(ref)}&state=${state}`);
 });
 
-router.post('/payments/paymob/webhook', async (req, res) => {
+router.post('/paymob/webhook', async (req, res) => {
   const params = req.query || {};
   const transaction = req.body?.obj || {};
   const valid = safeEqual(hmacFromCallback(transaction), params.hmac);
