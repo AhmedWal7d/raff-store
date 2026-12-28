@@ -43,7 +43,7 @@ export function ProductArt({ product, size = 'card', label = false }) {
   const src = photoSrc(product, 0);
   return (
     <div className={`art art--${size}`}>
-      <img src={src} alt={product?.name || 'صورة المنتج'} loading="lazy" decoding="async" />
+      <img src={src} alt={product?.name || 'صورة المنتج'} loading="lazy" decoding="async" onError={(event) => { const node = event.currentTarget; if (node.dataset.fallback) return; node.dataset.fallback = '1'; node.src = '/img/p/home-1.jpg'; }} />
       {label && product?.brand?.name ? <span className="art__tag">{product.brand.name}</span> : null}
     </div>
   );
@@ -124,6 +124,7 @@ export function ProductCard({ product, compact = false }) {
                 className={`pcard__shot ${index === slide ? 'is-active' : ''}`}
                 src={photoSrc(product, index)}
                 alt={product.name}
+                onError={(event) => { const node = event.currentTarget; if (node.dataset.fallback) return; node.dataset.fallback = '1'; node.src = '/img/p/home-1.jpg'; }}
                 loading="lazy"
                 decoding="async"
               />
