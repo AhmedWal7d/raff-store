@@ -5,10 +5,10 @@ import { useAuth, useCart } from './store.jsx';
 import { Glyph, ProductArt } from './ui.jsx';
 
 const NAV_GROUPS = [
-  { title: 'تكنولوجي', slugs: ['electronics', 'audio', 'wearables'] },
-  { title: 'البيت والمطبخ', slugs: ['kitchen', 'home', 'lighting'] },
-  { title: 'لايف ستايل', slugs: ['bags', 'fitness', 'beauty'] },
-  { title: 'متنوّع', slugs: ['office', 'kids', 'pets'] },
+  { title: 'تكنولوجي', items: [['electronics', 'إلكترونيات', 'chip'], ['audio', 'صوتيات', 'audio'], ['wearables', 'ساعات ولياقة', 'watch']] },
+  { title: 'البيت والمطبخ', items: [['kitchen', 'مطبخ', 'pot'], ['home', 'منزل وديكور', 'home'], ['lighting', 'إضاءة', 'bulb']] },
+  { title: 'لايف ستايل', items: [['bags', 'حقائب', 'bag'], ['fitness', 'رياضة', 'dumbbell'], ['beauty', 'عناية شخصية', 'sparkle']] },
+  { title: 'متنوّع', items: [['office', 'مكتب وقرطاسية', 'pen'], ['kids', 'أطفال وألعاب', 'teddy'], ['pets', 'حيوانات أليفة', 'paw']] },
 ];
 
 const STATIC_LINKS = [
@@ -162,13 +162,12 @@ export default function Layout({ children }) {
                   {NAV_GROUPS.map((group) => (
                     <div key={group.title} className="catnav__col">
                       <h5>{group.title}</h5>
-                      {group.slugs.map((slug) => {
+                      {group.items.map(([slug, name, icon]) => {
                         const category = categories.find((entry) => entry.slug === slug);
-                        if (!category) return null;
                         return (
                           <Link key={slug} to={`/category/${slug}`}>
-                            <Glyph name={category.icon} size={16} /> {category.name}
-                            <small>{category.productCount}</small>
+                            <Glyph name={category?.icon || icon} size={16} /> {category?.name || name}
+                            {category ? <small>{category.productCount}</small> : null}
                           </Link>
                         );
                       })}
