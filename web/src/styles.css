@@ -721,3 +721,6 @@ body{background:#fff}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
 .rail--cards{grid-auto-columns:236px;gap:20px;padding-bottom:10px}
 .rail--cards .pcard__name{font-size:13.5px}
+.bride-hero{background:linear-gradient(180deg,#F7F7FC 0%,#FFFFFF 100%);color:var(--ink);border-bottom:1px solid var(--line)}
+.bride-hero h1{color:var(--ink)}
+.bride-hero p{color:#4B5563}
