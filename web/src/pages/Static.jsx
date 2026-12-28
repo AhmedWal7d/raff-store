@@ -7,9 +7,17 @@ import { Field, Glyph } from '../ui.jsx';
 
 export function AboutPage() {
   return (
-    <div className="wrap section prose-page">
-      <h1>عن رَفّ</h1>
-      <p className="lead">رَفّ متجر مصري بيجمع حاجات البيت واليوم في مكان واحد — إلكترونيات، صوتيات، مطبخ، ديكور، رياضة، عناية، وأكتر.</p>
+    <div>
+      <section className="about-hero">
+        <img className="about-hero__photo" src="/img/p/home-1.jpg" alt="منتجات رَفّ للبيت" />
+        <div className="wrap about-hero__inner">
+          <span className="eyebrow">عن رَفّ</span>
+          <h1>رفّ واحد لكل حاجة في البيت</h1>
+          <p>إلكترونيات، صوتيات، مطبخ، ديكور، رياضة وعناية — بنختارها قطعة قطعة، ونوصلها لباب البيت.</p>
+        </div>
+      </section>
+      <div className="wrap section">
+        <div className="prose-page about-body">
       <div className="stats-row">
         <div><b>72</b><small>منتج</small></div>
         <div><b>12</b><small>قسم</small></div>
@@ -22,6 +30,8 @@ export function AboutPage() {
       <p>بنشحن من مخزننا في القاهرة لكل المحافظات. الشحن 50 ج.م، ومجاني لأي طلب فوق 800 ج.م. التوصيل عادة 2-4 أيام عمل.</p>
       <h2>الدفع</h2>
       <p>تقدر تدفع عند الاستلام أو بالكارت عبر Paymob. بيانات الكارت مش بتوصلنا أبدًا — بتتدخل على صفحة البنك مباشرة.</p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -72,7 +82,8 @@ export function ContactPage() {
     }
   };
   return (
-    <div className="wrap section contact">
+    <section className="contact-band">
+    <div className="wrap contact">
       <div>
         <h1>اتصل بنا</h1>
         <p className="muted">فريق الدعم متاح من 10 الصبح لـ 8 بالليل، من السبت للخميس.</p>
@@ -92,6 +103,7 @@ export function ContactPage() {
         <button className="btn btn--primary">ابعت الرسالة</button>
       </form>
     </div>
+    </section>
   );
 }
 

@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api, discountPercent, money } from './api.js';
+import { api, discountPercent, money, subscribeLoading } from './api.js';
 import { useCart } from './store.jsx';
 
 export const GLYPHS = {
@@ -23,6 +23,7 @@ export const GLYPHS = {
   card: 'M3 7h18v10H3zM3 11h18M6 15h4',
   search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16.6 16.6L21 21',
   chev: 'M6 9l6 6 6-6',
+  up: 'M12 19V5M6 11l6-6 6 6',
 };
 
 export function Glyph({ name = 'box', size = 24, stroke = 1.7, className = '' }) {
@@ -193,8 +194,50 @@ export function Field({ label, children, hint }) {
   );
 }
 
-export function Spinner({ label = 'لحظة…' }) {
-  return <div className="spinner"><span />{label}</div>;
+export function Spinner({ label = 'بنجهّز الصفحة…' }) {
+  return (
+    <div className="spinner" role="status" aria-live="polite">
+      <span className="spinner__dots"><i /><i /><i /></span>
+      <em>{label}</em>
+    </div>
+  );
+}
+
+export function SkeletonRail({ count = 6 }) {
+  return (
+    <div className="rail rail--cards">
+      {Array.from({ length: count }).map((_, index) => <div key={index} className="pcard pcard--skeleton" />)}
+    </div>
+  );
+}
+
+// One thin bar at the top of the page for anything loading, so a slow fetch never
+// looks like a broken page.
+export function TopProgress() {
+  const [active, setActive] = useState(false);
+  useEffect(() => subscribeLoading((count) => setActive(count > 0)), []);
+  return <div className={`topbar ${active ? 'is-on' : ''}`} aria-hidden="true"><span /></div>;
+}
+
+export function BackToTop() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 480);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return (
+    <button
+      type="button"
+      className={`totop ${show ? 'is-on' : ''}`}
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      aria-label="رجوع لفوق"
+      tabIndex={show ? 0 : -1}
+    >
+      <Glyph name="up" size={19} />
+    </button>
+  );
 }
 
 export function Empty({ title, note, action }) {

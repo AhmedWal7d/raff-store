@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { api, money } from './api.js';
 import { useAuth, useCart } from './store.jsx';
-import { Glyph, ProductArt } from './ui.jsx';
+import { BackToTop, Glyph, ProductArt, TopProgress } from './ui.jsx';
 
 const STATIC_LINKS = [
   { to: '/about', label: 'عن رَفّ' },
@@ -174,6 +174,7 @@ export default function Layout({ children }) {
 
   return (
     <>
+      <TopProgress />
       <div className="announce">
         <div className="wrap announce__inner">
           <span>توصيل مجاني للطلبات فوق {money(80000)}</span>
@@ -409,6 +410,8 @@ export default function Layout({ children }) {
           <span>القاهرة، مصر · support@raff.store</span>
         </div>
       </footer>
+
+      <BackToTop />
 
       {drawer && (
         <div className="drawer">

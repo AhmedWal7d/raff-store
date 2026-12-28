@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, money } from '../api.js';
 import { useToast } from '../store.jsx';
-import { Glyph, ProductCard, ProductArt, Rail, SectionHead, Stars } from '../ui.jsx';
+import { Glyph, ProductCard, ProductArt, Rail, SectionHead, SkeletonRail, Stars } from '../ui.jsx';
 
 const TRUST = [
   { icon: 'truck', title: 'توصيل لكل المحافظات', note: 'مجاني فوق 800 ج.م' },
@@ -59,21 +59,26 @@ const RAILS = [
 ];
 
 function CategoryRail({ slug, title }) {
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState(null);
   useEffect(() => {
     let alive = true;
+    setProducts(null);
     api(`/catalog/products?category=${slug}&perPage=8&sort=popular`)
       .then((result) => { if (alive) setProducts(result.products || []); })
-      .catch(() => {});
+      .catch(() => { if (alive) setProducts([]); });
     return () => { alive = false; };
   }, [slug]);
-  if (!products.length) return null;
+  if (products && products.length === 0) return null;
   return (
     <section className="wrap section">
       <SectionHead eyebrow="من رفّ واحد" title={title} action="عرض الكل" href={`/category/${slug}`} />
-      <Rail>
-        {products.slice(0, 8).map((product) => <ProductCard key={product.id} product={product} compact />)}
-      </Rail>
+      {products ? (
+        <Rail>
+          {products.slice(0, 8).map((product) => <ProductCard key={product.id} product={product} compact />)}
+        </Rail>
+      ) : (
+        <SkeletonRail count={5} />
+      )}
     </section>
   );
 }
@@ -244,13 +249,17 @@ export default function Home() {
         {data ? (
           <Rail>{data.bestsellers.slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)}</Rail>
         ) : (
-          <div className="pgrid">{Array.from({ length: 8 }).map((_, index) => <div key={index} className="pcard pcard--skeleton" />)}</div>
+          <SkeletonRail count={8} />
         )}
       </section>
 
       <section className="wrap section">
         <SectionHead eyebrow="وصل حديثًا" title="أحدث الإضافات" action="عرض الكل" href="/shop?sort=newest" />
-        <Rail>{(data?.newArrivals || []).slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)}</Rail>
+        {data ? (
+          <Rail>{data.newArrivals.slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)}</Rail>
+        ) : (
+          <SkeletonRail count={8} />
+        )}
       </section>
 
       {RAILS.slice(0, 3).map((rail) => <CategoryRail key={rail.slug} slug={rail.slug} title={rail.title} />)}

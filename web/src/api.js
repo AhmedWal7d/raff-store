@@ -1,3 +1,13 @@
+// Every request reports in and out so the app can show one honest loading state.
+const loadingListeners = new Set();
+let inflight = 0;
+const notifyLoading = () => loadingListeners.forEach((fn) => fn(inflight));
+export const subscribeLoading = (fn) => {
+  loadingListeners.add(fn);
+  fn(inflight);
+  return () => loadingListeners.delete(fn);
+};
+
 const TOKEN_KEY = 'raff.token';
 const GUEST_KEY = 'raff.guest';
 
@@ -22,6 +32,8 @@ async function send(path, { method = 'GET', body } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   let response;
+  inflight += 1;
+  notifyLoading();
   try {
     response = await fetch(`/api${path}`, {
       method,
@@ -35,6 +47,8 @@ async function send(path, { method = 'GET', body } = {}) {
     throw error;
   } finally {
     clearTimeout(timer);
+    inflight = Math.max(0, inflight - 1);
+    notifyLoading();
   }
 
   const text = await response.text();
