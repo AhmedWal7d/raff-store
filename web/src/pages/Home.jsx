@@ -77,9 +77,11 @@ export default function Home() {
 
   useEffect(() => {
     let alive = true;
+    window.__homeDebug = { started: true, steps: [] };
     api('/catalog/home')
-      .then((payload) => { if (alive) setData(payload); })
-      .catch(async () => {
+      .then((payload) => { window.__homeDebug.steps.push('home-ok:' + Object.keys(payload).join(',')); if (alive) setData(payload); })
+      .catch(async (err) => {
+        window.__homeDebug.steps.push('home-fail:' + (err && err.message));
         try {
           const fallback = await api('/catalog/products?perPage=12&sort=popular');
           if (alive) setData({ featured: fallback.products.slice(0, 8), bestsellers: fallback.products.slice(0, 8), newArrivals: fallback.products.slice(0, 8), deal: fallback.products[0] || null, stats: { products: fallback.total, categories: 12 } });
