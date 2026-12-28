@@ -11,6 +11,8 @@ const TRUST = [
   { icon: 'card', title: 'ضمان سنة', note: 'على الإلكترونيات' },
 ];
 
+const HERO_PHOTOS = ['home-1', 'kitchen-2', 'electronics-1', 'lighting-3'];
+
 const SLIDES = [
   {
     eyebrow: 'متجر مصري · 12 قسم · +120 منتج',
@@ -94,44 +96,27 @@ export default function Home() {
   return (
     <div className="home">
       <section className="hero">
-        <div className="wrap hero__grid">
-          <div className="hero__copy">
-            <span className="eyebrow eyebrow--light">{SLIDES[slide].eyebrow}</span>
-            <h1>{SLIDES[slide].title[0]} <span>{SLIDES[slide].title[1]}</span> {SLIDES[slide].title[2]}</h1>
-            <p>{SLIDES[slide].text}</p>
-            <div className="hero__actions">
-              <Link to={SLIDES[slide].primary.to} className="btn btn--primary">{SLIDES[slide].primary.label}</Link>
-              <Link to={SLIDES[slide].secondary.to} className="btn btn--ghost btn--light">{SLIDES[slide].secondary.label}</Link>
-            </div>
-            <div className="hero__dots">
-              {SLIDES.map((entry, index) => (
-                <button key={entry.eyebrow} type="button" className={index === slide ? 'is-active' : ''} onClick={() => setSlide(index)} aria-label={`سلايد ${index + 1}`} />
-              ))}
-            </div>
-            <div className="hero__stats">
-              <div><b>{data?.stats?.products ?? 132}</b><small>منتج متاح</small></div>
-              <div><b>{data?.stats?.categories ?? 12}</b><small>قسم</small></div>
-              <div><b>4.8</b><small>تقييم العملاء</small></div>
-            </div>
-          </div>
-
-          <div className="hero__visual">
-            <div className="hero__card hero__card--a">
-              <ProductArt product={data?.featured?.[0]} size="hero" />
-              <div className="hero__cardbody">
-                <strong>{data?.featured?.[0]?.name || 'منتجات مختارة'}</strong>
-                <span>{money(data?.featured?.[0]?.priceCents || 129000)}</span>
+        <div className="wrap">
+          <div className="hero__frame">
+            <img className="hero__photo" src={`/img/p/${HERO_PHOTOS[slide]}.jpg`} alt="مجموعة منتجات رَفّ" />
+            <div className="hero__panel">
+              <span className="hero__kicker">{SLIDES[slide].eyebrow}</span>
+              <h1>{SLIDES[slide].title[0]} <span>{SLIDES[slide].title[1]}</span> {SLIDES[slide].title[2]}</h1>
+              <p>{SLIDES[slide].text}</p>
+              <div className="hero__actions">
+                <Link to={SLIDES[slide].primary.to} className="btn btn--primary">{SLIDES[slide].primary.label}</Link>
+                <Link to={SLIDES[slide].secondary.to} className="btn btn--ghost">{SLIDES[slide].secondary.label}</Link>
               </div>
-            </div>
-            <div className="hero__card hero__card--b">
-              <ProductArt product={data?.newArrivals?.[1]} size="hero" />
-            </div>
-            <div className="hero__card hero__card--c">
-              <ProductArt product={data?.bestsellers?.[2]} size="hero" />
-            </div>
-            <div className="hero__float">
-              <Glyph name="truck" size={18} />
-              <div><b>توصيل مجاني</b><small>فوق 800 ج.م</small></div>
+              <div className="hero__dots">
+                {SLIDES.map((entry, index) => (
+                  <button key={entry.eyebrow} type="button" className={index === slide ? 'is-active' : ''} onClick={() => setSlide(index)} aria-label={`سلايد ${index + 1}`} />
+                ))}
+              </div>
+              <div className="hero__stats">
+                <div><b>{data?.stats?.products ?? 132}</b><small>منتج متاح</small></div>
+                <div><b>{data?.stats?.categories ?? 12}</b><small>قسم</small></div>
+                <div><b>4.8</b><small>تقييم العملاء</small></div>
+              </div>
             </div>
           </div>
         </div>
@@ -174,10 +159,11 @@ export default function Home() {
         <div className="catgrid">
           {categories.map((category) => (
             <Link key={category.slug} to={`/category/${category.slug}`} className="catcard" style={{ '--accent': category.accent }}>
-              <span className="catcard__icon"><Glyph name={category.icon} size={26} /></span>
-              <b>{category.name}</b>
-              <small>{category.productCount} منتج</small>
-              <span className="catcard__arrow">←</span>
+              <img className="catcard__img" src={`/img/p/${category.slug}-1.jpg`} alt={category.name} loading="lazy" />
+              <div className="catcard__body">
+                <b>{category.name}</b>
+                <small>{category.productCount} منتج</small>
+              </div>
             </Link>
           ))}
         </div>
