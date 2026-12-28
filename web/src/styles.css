@@ -692,3 +692,30 @@ body{background:#fff}
 @media (max-width:760px){.catnav__panel{width:min(92vw,360px)}.catnav__list{grid-template-columns:1fr}}
 .pcard__mediawrap{position:relative}
 .pcard__add{position:absolute;inset-inline:10px;bottom:10px;z-index:4}
+
+/* ============ hover motion pass ============ */
+.pcard{transition:transform .28s cubic-bezier(.2,.7,.3,1),box-shadow .28s ease}
+.pcard:hover{transform:translateY(-6px);box-shadow:0 26px 50px -30px rgba(14,16,32,.45)}
+.pcard__shots{transition:box-shadow .3s ease}
+.pcard:hover .pcard__shots{box-shadow:inset 0 0 0 1px rgba(91,61,245,.14)}
+.pcard__arrow{transition:opacity .22s ease,transform .28s cubic-bezier(.2,.7,.3,1),background .15s}
+.pcard__arrow:first-child{transform:translateY(-50%) translateX(14px) scale(.9)}
+.pcard__arrow:last-child{transform:translateY(-50%) translateX(-14px) scale(.9)}
+.pcard:hover .pcard__arrow:first-child{transform:translateY(-50%) translateX(0) scale(1)}
+.pcard:hover .pcard__arrow:last-child{transform:translateY(-50%) translateX(0) scale(1)}
+.pcard__add{transition:opacity .24s ease,transform .28s cubic-bezier(.2,.7,.3,1),background .16s}
+.catnav__link{position:relative;transition:color .16s}
+.catnav__link::after{content:'';position:absolute;inset-inline:12px;bottom:4px;height:2px;border-radius:2px;background:var(--violet);transform:scaleX(0);transform-origin:center;transition:transform .24s ease}
+.catnav__link:hover::after{transform:scaleX(1)}
+.btn{transition:transform .18s ease,box-shadow .22s ease,background .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 26px -18px rgba(14,16,32,.6)}
+.btn:active{transform:translateY(0)}
+.catcard{transition:transform .3s cubic-bezier(.2,.7,.3,1),box-shadow .3s ease}
+.catcard:hover{transform:translateY(-5px);box-shadow:0 24px 46px -28px rgba(14,16,32,.45)}
+.catcard__img{transition:transform .5s cubic-bezier(.2,.7,.3,1)}
+.catcard:hover .catcard__img{transform:scale(1.07)}
+.header__action,.cart-btn{transition:transform .18s ease,border-color .18s,color .18s,background .18s}
+.header__action:hover,.cart-btn:hover{transform:translateY(-1px)}
+.hero__hotspot-dot{transition:transform .2s ease}
+.hero__hotspot:hover .hero__hotspot-dot{transform:scale(1.12)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
