@@ -113,6 +113,7 @@ router.get('/catalog/products', async (req, res) => {
   const orderBy = sorts[String(req.query.sort || '')] || 'p.featured DESC, p.sold_count DESC';
 
   const whereSql = `WHERE ${where.join(' AND ')}`;
+  if (req.query.sql === '1') return res.json({ whereSql, params });
   const totalResult = await query(
     `SELECT count(*)::int AS total ${PRODUCT_FROM} ${whereSql}`,
     params,
@@ -232,15 +233,16 @@ router.get('/catalog/suggest', async (req, res) => {
     .join(' AND ');
   const exact = push(`%${term}%`);
 
-  const [products, total, categories] = await Promise.all([
-    query(
-      `SELECT ${PRODUCT_COLUMNS} ${PRODUCT_FROM}
+  const productSql = `SELECT ${PRODUCT_COLUMNS} ${PRODUCT_FROM}
        WHERE p.visible AND ${clause}
        ORDER BY (p.name ILIKE $${exact}) DESC, (p.stock > 0) DESC, p.sold_count DESC
-       LIMIT 8`,
-      params,
-    ),
-    query(`SELECT count(*)::int AS total ${PRODUCT_FROM} WHERE p.visible AND ${clause}`, params.slice(0, terms.length)),
+       LIMIT 8`;
+  const totalSql = `SELECT count(*)::int AS total ${PRODUCT_FROM} WHERE p.visible AND ${clause}`;
+  if (req.query.sql === '1') return res.json({ productSql, totalSql, params, exact });
+
+  const [products, total, categories] = await Promise.all([
+    query(productSql, params),
+    query(totalSql, params.slice(0, terms.length)),
     query(
       `SELECT c.slug, c.name, c.icon, count(p.id)::int AS product_count
        FROM categories c LEFT JOIN products p ON p.category_id = c.id AND p.visible
