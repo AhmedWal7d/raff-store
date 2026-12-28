@@ -6,6 +6,15 @@ import { serializeProduct, PRODUCT_COLUMNS, PRODUCT_FROM } from '../utils/serial
 
 const router = Router();
 
+// catalogue reads are identical for every visitor: let the edge answer them so a
+// cold function or a sleeping database never leaves the home page without products.
+router.use((req, res, next) => {
+  if (req.method === 'GET' && req.path.startsWith('/catalog/')) {
+    res.set('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=900');
+  }
+  next();
+});
+
 router.get('/catalog/categories', async (_req, res) => {
   const { rows } = await query(
     `SELECT c.*, count(p.id)::int AS product_count
@@ -141,9 +150,9 @@ router.get('/catalog/suggest', async (req, res) => {
 
 router.get('/catalog/home', async (_req, res) => {
   const [featured, fresh, best, deal, stats] = await Promise.all([
-    query(`SELECT ${PRODUCT_COLUMNS} ${PRODUCT_FROM} WHERE p.visible AND p.featured ORDER BY p.sold_count DESC LIMIT 8`),
-    query(`SELECT ${PRODUCT_COLUMNS} ${PRODUCT_FROM} WHERE p.visible AND p.is_new ORDER BY p.created_at DESC LIMIT 8`),
-    query(`SELECT ${PRODUCT_COLUMNS} ${PRODUCT_FROM} WHERE p.visible AND p.bestseller ORDER BY p.sold_count DESC LIMIT 8`),
+    query(`SELECT ${PRODUCT_COLUMNS} ${PRODUCT_FROM} WHERE p.visible AND p.featured ORDER BY p.sold_count DESC LIMIT 12`),
+    query(`SELECT ${PRODUCT_COLUMNS} ${PRODUCT_FROM} WHERE p.visible AND p.is_new ORDER BY p.created_at DESC LIMIT 12`),
+    query(`SELECT ${PRODUCT_COLUMNS} ${PRODUCT_FROM} WHERE p.visible AND p.bestseller ORDER BY p.sold_count DESC LIMIT 12`),
     query(
       `SELECT ${PRODUCT_COLUMNS} ${PRODUCT_FROM}
        WHERE p.visible AND p.compare_at_cents > p.price_cents

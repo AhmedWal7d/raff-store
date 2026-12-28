@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api, money } from '../api.js';
 import { useToast } from '../store.jsx';
 import { Glyph, ProductCard, ProductArt, SectionHead, Stars } from '../ui.jsx';
@@ -12,6 +12,12 @@ const TRUST = [
 ];
 
 const HERO_PHOTOS = ['home-1', 'kitchen-2', 'electronics-1', 'lighting-3'];
+
+const HOTSPOTS = [
+  { label: 'سماعات لاسلكية', to: '/category/audio', top: '26%', start: '16%' },
+  { label: 'إضاءة ولمبات', to: '/category/lighting', top: '52%', start: '34%' },
+  { label: 'أدوات مطبخ', to: '/category/kitchen', top: '38%', start: '58%' },
+];
 
 const SLIDES = [
   {
@@ -63,6 +69,8 @@ function Countdown({ endsAt }) {
 }
 
 export default function Home() {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState('');
   const [data, setData] = useState(null);
   const [categories, setCategories] = useState([]);
   const [email, setEmail] = useState('');
@@ -91,6 +99,13 @@ export default function Home() {
     return () => { alive = false; };
   }, []);
 
+  const submitSearch = (event) => {
+    event.preventDefault();
+    const term = query.trim();
+    if (!term) return;
+    navigate(`/search?q=${encodeURIComponent(term)}`);
+  };
+
   const subscribe = async (event) => {
     event.preventDefault();
     try {
@@ -110,6 +125,14 @@ export default function Home() {
         <div className="wrap">
           <div className="hero__frame">
             <img className="hero__photo" src={`/img/p/${HERO_PHOTOS[slide]}.jpg`} alt="مجموعة منتجات رَفّ" />
+            <div className="hero__hotspots">
+              {HOTSPOTS.map((spot) => (
+                <Link key={spot.label} to={spot.to} className="hero__hotspot" style={{ top: spot.top, insetInlineStart: spot.start }}>
+                  <span className="hero__hotspot-dot">+</span>
+                  <em>{spot.label}</em>
+                </Link>
+              ))}
+            </div>
             <div className="hero__panel">
               <span className="hero__kicker">{SLIDES[slide].eyebrow}</span>
               <h1>{SLIDES[slide].title[0]} <span>{SLIDES[slide].title[1]}</span> {SLIDES[slide].title[2]}</h1>
@@ -118,6 +141,15 @@ export default function Home() {
                 <Link to={SLIDES[slide].primary.to} className="btn btn--primary">{SLIDES[slide].primary.label}</Link>
                 <Link to={SLIDES[slide].secondary.to} className="btn btn--ghost">{SLIDES[slide].secondary.label}</Link>
               </div>
+              <form className="hero__search" onSubmit={submitSearch}>
+                <input
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="دوّر على منتج، ماركة، أو قسم…"
+                  aria-label="بحث في رَفّ"
+                />
+                <button type="submit">ابحث</button>
+              </form>
               <div className="hero__dots">
                 {SLIDES.map((entry, index) => (
                   <button key={entry.eyebrow} type="button" className={index === slide ? 'is-active' : ''} onClick={() => setSlide(index)} aria-label={`سلايد ${index + 1}`} />
@@ -159,9 +191,20 @@ export default function Home() {
       </div>
 
       <section className="wrap section">
-        <SectionHead eyebrow="مختار ليك" title="الأكثر مبيعًا" action="شوف الكل" href="/shop?sort=popular" />
+        <SectionHead eyebrow="مختار ليك" title="الأكثر مبيعًا" action="عرض الكل" href="/shop?sort=popular" />
         <div className="pgrid">
-          {(data?.bestsellers || []).slice(0, 8).map((product) => <ProductCard key={product.id} product={product} />)}
+          {data
+            ? data.bestsellers.slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)
+            : Array.from({ length: 8 }).map((_, index) => <div key={index} className="pcard pcard--skeleton" />)}
+        </div>
+      </section>
+
+      <section className="wrap section">
+        <SectionHead eyebrow="اختيارات رَفّ" title="منتجات بنرشّحها لك" action="عرض الكل" href="/shop" />
+        <div className="pgrid">
+          {data
+            ? data.featured.slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)
+            : Array.from({ length: 8 }).map((_, index) => <div key={index} className="pcard pcard--skeleton" />)}
         </div>
       </section>
 
@@ -209,9 +252,9 @@ export default function Home() {
       )}
 
       <section className="wrap section">
-        <SectionHead eyebrow="وصل حديثًا" title="أحدث الإضافات" action="شوف الكل" href="/shop?sort=newest" />
-        <div className="rail">
-          {(data?.newArrivals || []).map((product) => <ProductCard key={product.id} product={product} compact />)}
+        <SectionHead eyebrow="وصل حديثًا" title="أحدث الإضافات" action="عرض الكل" href="/shop?sort=newest" />
+        <div className="pgrid">
+          {(data?.newArrivals || []).slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)}
         </div>
       </section>
 
@@ -228,7 +271,7 @@ export default function Home() {
             </div>
           </div>
           <div className="band__numbers">
-            <div><b>+70</b><small>منتج مختار</small></div>
+            <div><b>+{data?.stats?.products ?? 132}</b><small>منتج مختار</small></div>
             <div><b>12</b><small>قسم رئيسي</small></div>
             <div><b>2-4</b><small>أيام توصيل</small></div>
             <div><b>4.8/5</b><small>متوسط التقييم</small></div>

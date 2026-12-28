@@ -13,25 +13,65 @@ export const guestToken = () => {
   return token;
 };
 
-export async function api(path, { method = 'GET', body } = {}) {
+async function send(path, { method = 'GET', body } = {}) {
   const headers = { 'X-Guest-Token': guestToken() };
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
-  const response = await fetch(`/api${path}`, {
-    method,
-    headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  let response;
+  try {
+    response = await fetch(`/api${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
+    });
+  } catch (cause) {
+    const error = new Error('الاتصال بطيء، جرّب تاني');
+    error.status = 0;
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+
   const text = await response.text();
-  const data = text ? JSON.parse(text) : {};
+  let data = {};
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      const error = new Error('الخدمة مش متاحة دلوقتي، جرّب تاني');
+      error.status = response.status >= 500 ? response.status : 503;
+      throw error;
+    }
+  }
   if (!response.ok) {
     const error = new Error(data.error || 'حدث خطأ، حاول تاني');
     error.status = response.status;
     throw error;
   }
   return data;
+}
+
+export async function api(path, options = {}) {
+  const method = options.method || 'GET';
+  if (method !== 'GET') return send(path, options);
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await send(path, options);
+    } catch (error) {
+      lastError = error;
+      const status = error.status || 0;
+      const retriable = status === 0 || status === 429 || status >= 500;
+      if (!retriable) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
+    }
+  }
+  throw lastError;
 }
 
 export const money = (cents) => `${new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 0 }).format(Math.round((cents || 0) / 100))} ج.م`;

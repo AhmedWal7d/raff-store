@@ -157,35 +157,23 @@ export default function Layout({ children }) {
 
           {openMega && (
             <div className="catnav__panel">
-              <div className="wrap">
-                <div className="catnav__cols">
-                  {NAV_GROUPS.map((group) => (
-                    <div key={group.title} className="catnav__col">
-                      <h5>{group.title}</h5>
-                      {group.items.map(([slug, name, icon]) => {
-                        const category = categories.find((entry) => entry.slug === slug);
-                        return (
-                          <Link key={slug} to={`/category/${slug}`}>
-                            <Glyph name={category?.icon || icon} size={16} /> {category?.name || name}
-                            {category ? <small>{category.productCount}</small> : null}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  ))}
-                  <div className="catnav__col">
-                    <h5>تسوّق بسرعة</h5>
-                    <Link to="/shop?onSale=true">كل العروض</Link>
-                    <Link to="/shop?sort=newest">وصل حديثًا</Link>
-                    <Link to="/shop?sort=popular">الأكثر مبيعًا</Link>
-                    <Link to="/shop?rating=4">الأعلى تقييمًا</Link>
-                    <Link to="/shop">كل المنتجات</Link>
-                  </div>
-                </div>
-                <div className="catnav__foot">
-                  <span>توصيل لكل المحافظات · استرجاع 14 يوم</span>
-                  <a href="/shop">اتفرج على كل حاجة ←</a>
-                </div>
+              <div className="catnav__panel-head">
+                <b>كل الأقسام</b>
+                <Link to="/shop" onClick={() => setOpenMega(false)}>كل المنتجات ←</Link>
+              </div>
+              <div className="catnav__list">
+                {categories.map((category) => (
+                  <Link key={category.slug} to={`/category/${category.slug}`} onClick={() => setOpenMega(false)}>
+                    <Glyph name={category.icon} size={15} />
+                    <span>{category.name}</span>
+                    <small>{category.productCount}</small>
+                  </Link>
+                ))}
+              </div>
+              <div className="catnav__panel-foot">
+                <Link to="/shop?onSale=true" onClick={() => setOpenMega(false)}>العروض</Link>
+                <Link to="/bride" onClick={() => setOpenMega(false)}>جهاز العروسة</Link>
+                <Link to="/shop?sort=newest" onClick={() => setOpenMega(false)}>وصل حديثًا</Link>
               </div>
             </div>
           )}

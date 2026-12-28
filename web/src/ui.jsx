@@ -32,10 +32,15 @@ export function Glyph({ name = 'box', size = 24, stroke = 1.7, className = '' })
   );
 }
 
-export function ProductArt({ product, size = 'card', label = false }) {
+export function photoSrc(product, index = 0) {
   const slug = product?.category?.slug || 'home';
-  const variant = ((Number(product?.id || 1) * 3) % 8) + 1;
-  const src = `/img/p/${slug}-${variant}.jpg`;
+  const base = ((Number(product?.id || 1) * 3) % 8) + 1;
+  const variant = ((base - 1 + index) % 8) + 1;
+  return `/img/p/${slug}-${variant}.jpg`;
+}
+
+export function ProductArt({ product, size = 'card', label = false }) {
+  const src = photoSrc(product, 0);
   return (
     <div className={`art art--${size}`}>
       <img src={src} alt={product?.name || 'صورة المنتج'} loading="lazy" decoding="async" />
@@ -61,28 +66,36 @@ export function ProductCard({ product, compact = false }) {
   const [slide, setSlide] = useState(0);
   const [hover, setHover] = useState(false);
   const off = discountPercent(product.priceCents, product.compareAtCents);
-  const shots = [0, 1, 2];
+  const shots = [0, 1, 2, 3];
+  const step = (direction) => (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setSlide((index) => (index + direction + shots.length) % shots.length);
+  };
   return (
     <article
-      className={`pcard ${compact ? 'pcard--compact' : ''}`}
+      className={`pcard ${compact ? 'pcard--compact' : ''} ${hover ? 'is-hover' : ''}`}
       onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => { setHover(false); setSlide(0); }}
+      onMouseLeave={() => setHover(false)}
     >
       <Link to={`/product/${product.slug}`} className="pcard__media">
-        <ProductArt product={{ ...product, id: product.id + slide * 11 }} />
-        {hover && (
-          <span className="pcard__dots" onClick={(event) => event.preventDefault()}>
-            {shots.map((index) => (
-              <button
-                key={index}
-                type="button"
-                className={index === slide ? 'is-active' : ''}
-                onMouseEnter={() => setSlide(index)}
-                aria-label={`صورة ${index + 1}`}
-              />
-            ))}
-          </span>
-        )}
+        <div className="pcard__shots">
+          {shots.map((index) => (
+            <img
+              key={index}
+              className={`pcard__shot ${index === slide ? 'is-active' : ''}`}
+              src={photoSrc(product, index)}
+              alt={product.name}
+              loading="lazy"
+              decoding="async"
+            />
+          ))}
+        </div>
+        <span className="pcard__arrows">
+          <button type="button" className="pcard__arrow" onClick={step(-1)} aria-label="الصورة السابقة">‹</button>
+          <button type="button" className="pcard__arrow" onClick={step(1)} aria-label="الصورة التالية">›</button>
+        </span>
+        <span className="pcard__count">{slide + 1} / {shots.length}</span>
         <div className="pcard__badges">
           {off > 0 && <span className="chip chip--hot">خصم {off}%</span>}
           {product.isNew && <span className="chip chip--new">جديد</span>}
@@ -90,19 +103,15 @@ export function ProductCard({ product, compact = false }) {
         </div>
       </Link>
       <div className="pcard__body">
-        <Link to={`/category/${product.category?.slug}`} className="pcard__cat">{product.category?.name}</Link>
         <Link to={`/product/${product.slug}`} className="pcard__name">{product.name}</Link>
-        <Stars value={product.rating} count={product.ratingCount} compact />
-        <div className="pcard__foot">
-          <div className="price">
-            <strong>{money(product.priceCents)}</strong>
-            {product.compareAtCents > product.priceCents && <s>{money(product.compareAtCents)}</s>}
-          </div>
-          <button className="btn btn--mini" type="button" onClick={() => add(product)} disabled={!product.inStock}>
-            {product.inStock ? 'أضف' : 'خلص'}
-          </button>
+        <div className="price">
+          <strong>{money(product.priceCents)}</strong>
+          {product.compareAtCents > product.priceCents && <s>{money(product.compareAtCents)}</s>}
         </div>
       </div>
+      <button className="pcard__add" type="button" onClick={() => add(product)} disabled={!product.inStock}>
+        {product.inStock ? 'أضف للسلة' : 'خلص من المخزن'}
+      </button>
     </article>
   );
 }
