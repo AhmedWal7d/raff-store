@@ -2,63 +2,102 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, money, shortDate } from '../api.js';
 import { useAuth, useCart, useToast } from '../store.jsx';
-import { Empty, Field, Glyph, ProductArt, Spinner } from '../ui.jsx';
+import { Empty, Field, Glyph, ProductArt, ProductCard, SectionHead, Spinner } from '../ui.jsx';
 
 const GOVERNORATES = ['القاهرة', 'الجيزة', 'الإسكندرية', 'الدقهلية', 'الشرقية', 'المنوفية', 'الغربية', 'كفر الشيخ', 'البحيرة', 'دمياط', 'بورسعيد', 'الإسماعيلية', 'السويس', 'شمال سيناء', 'جنوب سيناء', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'مطروح', 'الوادي الجديد'];
 
 export function CartPage() {
   const { cart, setQuantity, remove, applyCoupon, clearCoupon } = useCart();
   const [code, setCode] = useState('');
-  const { push } = useToast();
+  const [suggestions, setSuggestions] = useState([]);
 
-  if (cart.items.length === 0)
-    return (
-      <div className="wrap section">
-        <Empty title="السلة فاضية" note="اختار حاجة من الأقسام وابدأ التسوق." action={<Link to="/shop" className="btn btn--primary">تسوّق دلوقتي</Link>} />
-      </div>
-    );
+  useEffect(() => {
+    api('/catalog/home').then((data) => setSuggestions(data.bestsellers?.slice(0, 4) || [])).catch(() => {});
+  }, []);
+
+  const progress = Math.min(100, Math.round((cart.subtotalCents / (cart.freeShippingOverCents || 80000)) * 100));
 
   return (
     <div className="wrap section cart-page">
-      <h1>سلة الشراء</h1>
-      <div className="cart-page__grid">
-        <div className="cart-list">
-          {cart.items.map((item) => (
-            <div key={item.id} className="cart-row">
-              <ProductArt product={{ id: item.productId, category: { accent: item.categoryAccent, icon: item.categoryIcon }, brand: { name: item.brandName } }} size="thumb" label={false} />
-              <div className="cart-row__info">
-                <Link to={`/product/${item.slug}`}>{item.name}</Link>
-                <small>{item.categoryName} · {money(item.priceCents)}</small>
-              </div>
-              <div className="qty">
-                <button onClick={() => setQuantity(item.id, item.quantity - 1)}>−</button>
-                <span>{item.quantity}</span>
-                <button onClick={() => setQuantity(item.id, item.quantity + 1)}>+</button>
-              </div>
-              <b>{money(item.lineTotalCents)}</b>
-              <button className="link-danger" onClick={() => remove(item.id)}>حذف</button>
-            </div>
-          ))}
-          <div className="coupon">
-            <input placeholder="كود الخصم (مثال RAF10)" value={code} onChange={(event) => setCode(event.target.value)} />
-            <button className="btn btn--ghost btn--sm" onClick={async () => { await applyCoupon(code); setCode(''); }}>تطبيق</button>
-            {cart.coupon && <button className="link-danger" onClick={clearCoupon}>إلغاء {cart.coupon.code}</button>}
+      <div className="cart-page__head">
+        <div>
+          <h1>سلة الشراء</h1>
+          <p className="muted">{cart.itemCount} قطعة في السلة · {cart.items.length} منتج</p>
+        </div>
+        <Link to="/shop" className="btn btn--ghost btn--sm">كمّل تسوق</Link>
+      </div>
+
+      {cart.items.length === 0 ? (
+        <div className="panel cart-empty">
+          <Empty title="السلة فاضية" note="لسه مضفتش حاجة. ابدأ من الأكثر مبيعًا تحت." />
+          <div className="pgrid">
+            {suggestions.map((product) => <ProductCard key={product.id} product={product} />)}
           </div>
         </div>
+      ) : (
+        <div className="cart-page__grid">
+          <div className="cart-list">
+            {cart.items.map((item) => (
+              <div key={item.id} className="cart-row">
+                <Link to={`/product/${item.slug}`} className="cart-row__art">
+                  <ProductArt product={{ id: item.productId, category: { accent: item.categoryAccent, icon: item.categoryIcon }, brand: { name: item.brandName } }} size="thumb" label={false} />
+                </Link>
+                <div className="cart-row__info">
+                  <Link to={`/product/${item.slug}`} className="cart-row__name">{item.name}</Link>
+                  <small>{item.categoryName}{item.brandName ? ` · ${item.brandName}` : ''}</small>
+                  <span className="cart-row__unit">{money(item.priceCents)} للقطعة</span>
+                </div>
+                <div className="qty">
+                  <button type="button" onClick={() => setQuantity(item.id, item.quantity - 1)}>−</button>
+                  <span>{item.quantity}</span>
+                  <button type="button" onClick={() => setQuantity(item.id, Math.min(item.stock, item.quantity + 1))}>+</button>
+                </div>
+                <b className="cart-row__total">{money(item.lineTotalCents)}</b>
+                <button className="link-danger" onClick={() => remove(item.id)}>حذف</button>
+              </div>
+            ))}
 
-        <aside className="summary">
-          <h3>ملخص الطلب</h3>
-          <div className="row"><span>الإجمالي الفرعي</span><b>{money(cart.subtotalCents)}</b></div>
-          {cart.discountCents > 0 && <div className="row row--ok"><span>خصم {cart.coupon?.code}</span><b>−{money(cart.discountCents)}</b></div>}
-          <div className="row"><span>الشحن</span><b>{cart.shippingCents === 0 ? 'مجاني' : money(cart.shippingCents)}</b></div>
-          {cart.freeShippingRemainingCents > 0 && (
-            <p className="hint">زوّد {money(cart.freeShippingRemainingCents)} وتوصيلك يبقى مجاني.</p>
-          )}
-          <div className="row row--total"><span>الإجمالي</span><b>{money(cart.totalCents)}</b></div>
-          <Link to="/checkout" className="btn btn--primary btn--block">إتمام الطلب</Link>
-          <Link to="/shop" className="btn btn--ghost btn--block">كمّل تسوق</Link>
-        </aside>
-      </div>
+            <div className="coupon">
+              <input placeholder="كود الخصم (مثال RAF10)" value={code} onChange={(event) => setCode(event.target.value)} />
+              <button className="btn btn--ghost btn--sm" onClick={async () => { await applyCoupon(code); setCode(''); }}>تطبيق</button>
+              {cart.coupon && (
+                <button className="coupon__applied" onClick={clearCoupon}>
+                  {cart.coupon.code} مطبّق ✓ <span>إلغاء</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <aside className="summary">
+            <h3>ملخص الطلب</h3>
+            <div className="row"><span>الإجمالي الفرعي</span><b>{money(cart.subtotalCents)}</b></div>
+            {cart.discountCents > 0 && <div className="row row--ok"><span>خصم {cart.coupon?.code}</span><b>−{money(cart.discountCents)}</b></div>}
+            <div className="row"><span>الشحن</span><b>{cart.shippingCents === 0 ? 'مجاني' : money(cart.shippingCents)}</b></div>
+
+            <div className="shipbar">
+              <div className="shipbar__track"><span style={{ width: `${progress}%` }} /></div>
+              <small>{cart.freeShippingRemainingCents > 0 ? `فاضل ${money(cart.freeShippingRemainingCents)} وتوصيلك يبقى مجاني` : 'توصيلك مجاني ✓'}</small>
+            </div>
+
+            <div className="row row--total"><span>الإجمالي</span><b>{money(cart.totalCents)}</b></div>
+            <Link to="/checkout" className="btn btn--primary btn--block">إتمام الطلب</Link>
+            <ul className="summary__perks">
+              <li><Glyph name="shield" size={15} /> دفع آمن — كارت أو عند الاستلام</li>
+              <li><Glyph name="truck" size={15} /> توصيل 2-4 أيام لكل المحافظات</li>
+              <li><Glyph name="refresh" size={15} /> استرجاع خلال 14 يوم</li>
+            </ul>
+          </aside>
+        </div>
+      )}
+
+      {cart.items.length > 0 && suggestions.length > 0 && (
+        <section className="section">
+          <SectionHead eyebrow="ممكن يعجبك" title="أضف مع طلبك" action="كل المنتجات" href="/shop" />
+          <div className="pgrid">
+            {suggestions.map((product) => <ProductCard key={product.id} product={product} />)}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
