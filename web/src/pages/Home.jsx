@@ -49,6 +49,35 @@ const TESTIMONIALS = [
   { name: 'منة إ.', city: 'مدينة نصر', text: 'خدمة العملاء ردت عليّ في دقايق على الواتساب وساعدتني أختار المقاس.', rating: 4 },
 ];
 
+const RAILS = [
+  { slug: 'kitchen', title: 'الأفضل في المطبخ' },
+  { slug: 'electronics', title: 'الأفضل في الإلكترونيات' },
+  { slug: 'audio', title: 'الأفضل في الصوتيات' },
+  { slug: 'home', title: 'الأفضل في المنزل والديكور' },
+  { slug: 'lighting', title: 'الأفضل في الإضاءة' },
+  { slug: 'fitness', title: 'الأفضل في الرياضة' },
+];
+
+function CategoryRail({ slug, title }) {
+  const [products, setProducts] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    api(`/catalog/products?category=${slug}&perPage=8&sort=popular`)
+      .then((result) => { if (alive) setProducts(result.products || []); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [slug]);
+  if (!products.length) return null;
+  return (
+    <section className="wrap section">
+      <SectionHead eyebrow="من رفّ واحد" title={title} action="عرض الكل" href={`/category/${slug}`} />
+      <div className="rail rail--cards">
+        {products.slice(0, 8).map((product) => <ProductCard key={product.id} product={product} compact />)}
+      </div>
+    </section>
+  );
+}
+
 function Countdown({ endsAt }) {
   const [left, setLeft] = useState(endsAt - Date.now());
   useEffect(() => {
@@ -88,8 +117,6 @@ export default function Home() {
     api('/catalog/home')
       .then((payload) => { if (alive) setData(payload); })
       .catch(async () => {
-        // last resort: a snapshot of the catalogue shipped with the store, so the
-        // grids are never empty even if the API is cold or briefly down.
         try {
           const response = await fetch('/data/home-fallback.json');
           const snapshot = await response.json();
@@ -138,10 +165,6 @@ export default function Home() {
               <span className="hero__kicker">{SLIDES[slide].eyebrow}</span>
               <h1>{SLIDES[slide].title[0]} <span>{SLIDES[slide].title[1]}</span> {SLIDES[slide].title[2]}</h1>
               <p>{SLIDES[slide].text}</p>
-              <div className="hero__actions">
-                <Link to={SLIDES[slide].primary.to} className="btn btn--primary">{SLIDES[slide].primary.label}</Link>
-                <Link to={SLIDES[slide].secondary.to} className="btn btn--ghost">{SLIDES[slide].secondary.label}</Link>
-              </div>
               <form className="hero__search" onSubmit={submitSearch}>
                 <input
                   value={query}
@@ -151,6 +174,10 @@ export default function Home() {
                 />
                 <button type="submit">ابحث</button>
               </form>
+              <div className="hero__actions">
+                <Link to={SLIDES[slide].primary.to} className="btn btn--primary">{SLIDES[slide].primary.label}</Link>
+                <Link to={SLIDES[slide].secondary.to} className="btn btn--ghost">{SLIDES[slide].secondary.label}</Link>
+              </div>
               <div className="hero__dots">
                 {SLIDES.map((entry, index) => (
                   <button key={entry.eyebrow} type="button" className={index === slide ? 'is-active' : ''} onClick={() => setSlide(index)} aria-label={`سلايد ${index + 1}`} />
@@ -177,40 +204,8 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="marquee">
-        <div className="marquee__track">
-          {[...Array(2)].map((_, loop) => (
-            <span key={loop} style={{ display: 'flex', gap: '40px' }}>
-              <span>توصيل مجاني فوق ٨٠٠ ج.م</span><span>•</span>
-              <span>دفع بالكارت أو عند الاستلام</span><span>•</span>
-              <span>استرجاع خلال ١٤ يوم</span><span>•</span>
-              <span>+130 منتج في 12 قسم</span><span>•</span>
-              <span>ضمان سنة على الإلكترونيات</span><span>•</span>
-            </span>
-          ))}
-        </div>
-      </div>
-
       <section className="wrap section">
-        <SectionHead eyebrow="مختار ليك" title="الأكثر مبيعًا" action="عرض الكل" href="/shop?sort=popular" />
-        <div className="pgrid">
-          {data
-            ? data.bestsellers.slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)
-            : Array.from({ length: 8 }).map((_, index) => <div key={index} className="pcard pcard--skeleton" />)}
-        </div>
-      </section>
-
-      <section className="wrap section">
-        <SectionHead eyebrow="اختيارات رَفّ" title="منتجات بنرشّحها لك" action="عرض الكل" href="/shop" />
-        <div className="pgrid">
-          {data
-            ? data.featured.slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)
-            : Array.from({ length: 8 }).map((_, index) => <div key={index} className="pcard pcard--skeleton" />)}
-        </div>
-      </section>
-
-      <section className="wrap section">
-        <SectionHead eyebrow="اتفرج على الأقسام" title="اختار رفّك" action="كل المنتجات" href="/shop" />
+        <SectionHead eyebrow="اتفرج على الأقسام" title="تسوّق حسب التصنيف" action="عرض الكل" href="/shop" />
         <div className="catgrid">
           {categories.map((category) => (
             <Link key={category.slug} to={`/category/${category.slug}`} className="catcard" style={{ '--accent': category.accent }}>
@@ -224,21 +219,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="wrap section">
-        <SectionHead eyebrow="الأكثر بحثًا" title="الناس بتدوّر على إيه" />
-        <div className="chips">
-          {['سماعات لاسلكية', 'لمبة ذكية', 'شنطة ظهر', 'طقم مطبخ', 'ساعة رياضية', 'سيروم', 'مكبر صوت', 'لعبة أطفال'].map((term) => (
-            <Link key={term} to={`/search?q=${encodeURIComponent(term)}`}>{term}</Link>
-          ))}
-        </div>
-      </section>
-
       {deal && (
         <section className="wrap section">
+          <SectionHead eyebrow="عروض لفترة محدودة" title="عرض اليوم" action="كل العروض" href="/shop?onSale=true" />
           <div className="deal">
             <div className="deal__art"><ProductArt product={deal} size="deal" label={false} /></div>
             <div className="deal__copy">
-              <span className="eyebrow eyebrow--light">عرض اليوم</span>
+              <span className="eyebrow eyebrow--light">ينتهي قريب</span>
               <h2>{deal.name}</h2>
               <p>{deal.subtitle}</p>
               <div className="deal__price">
@@ -253,30 +240,11 @@ export default function Home() {
       )}
 
       <section className="wrap section">
-        <SectionHead eyebrow="وصل حديثًا" title="أحدث الإضافات" action="عرض الكل" href="/shop?sort=newest" />
+        <SectionHead eyebrow="مختار ليك" title="الأكثر مبيعًا" action="عرض الكل" href="/shop?sort=popular" />
         <div className="pgrid">
-          {(data?.newArrivals || []).slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)}
-        </div>
-      </section>
-
-      <section className="band">
-        <div className="wrap band__grid">
-          <div>
-            <span className="eyebrow eyebrow--light">من نحن</span>
-            <h2>بنختار الحاجة قبل ما نعرضها</h2>
-            <p>رَفّ بدأ من فكرة بسيطة: إن الشراء أونلاين في مصر يستاهل تجربة أنضف. كل منتج بنجيبه بنجرّبه، بنقارن سعره بالسوق، وبنكتب مواصفاته بصراحة — من غير مبالغة ولا حاجات مش موجودة.</p>
-            <div className="band__points">
-              <span><Glyph name="shield" size={18} /> ضمان حقيقي على كل قطعة</span>
-              <span><Glyph name="truck" size={18} /> مخزون فعلي في القاهرة</span>
-              <span><Glyph name="refresh" size={18} /> استرجاع سهل خلال 14 يوم</span>
-            </div>
-          </div>
-          <div className="band__numbers">
-            <div><b>+{data?.stats?.products ?? 132}</b><small>منتج مختار</small></div>
-            <div><b>12</b><small>قسم رئيسي</small></div>
-            <div><b>2-4</b><small>أيام توصيل</small></div>
-            <div><b>4.8/5</b><small>متوسط التقييم</small></div>
-          </div>
+          {data
+            ? data.bestsellers.slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)
+            : Array.from({ length: 8 }).map((_, index) => <div key={index} className="pcard pcard--skeleton" />)}
         </div>
       </section>
 
@@ -292,7 +260,16 @@ export default function Home() {
       </section>
 
       <section className="wrap section">
-        <SectionHead eyebrow="آراء العملاء" title="بيقولوا إيه عن رَفّ" />
+        <SectionHead eyebrow="وصل حديثًا" title="أحدث الإضافات" action="عرض الكل" href="/shop?sort=newest" />
+        <div className="pgrid">
+          {(data?.newArrivals || []).slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)}
+        </div>
+      </section>
+
+      {RAILS.map((rail) => <CategoryRail key={rail.slug} slug={rail.slug} title={rail.title} />)}
+
+      <section className="wrap section">
+        <SectionHead eyebrow="آراء العملاء" title="بيقولوا إيه عن رَفّ" action="كل التقييمات" href="/shop?rating=4" />
         <div className="quotes">
           {TESTIMONIALS.map((item) => (
             <figure key={item.name} className="quote">

@@ -719,3 +719,5 @@ body{background:#fff}
 .hero__hotspot-dot{transition:transform .2s ease}
 .hero__hotspot:hover .hero__hotspot-dot{transform:scale(1.12)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+.rail--cards{grid-auto-columns:236px;gap:20px;padding-bottom:10px}
+.rail--cards .pcard__name{font-size:13.5px}
