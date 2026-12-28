@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, money } from '../api.js';
 import { useToast } from '../store.jsx';
-import { Glyph, ProductCard, ProductArt, SectionHead, Stars } from '../ui.jsx';
+import { Glyph, ProductCard, ProductArt, Rail, SectionHead, Stars } from '../ui.jsx';
 
 const TRUST = [
   { icon: 'truck', title: 'توصيل لكل المحافظات', note: 'مجاني فوق 800 ج.م' },
@@ -71,9 +71,9 @@ function CategoryRail({ slug, title }) {
   return (
     <section className="wrap section">
       <SectionHead eyebrow="من رفّ واحد" title={title} action="عرض الكل" href={`/category/${slug}`} />
-      <div className="rail rail--cards">
+      <Rail>
         {products.slice(0, 8).map((product) => <ProductCard key={product.id} product={product} compact />)}
-      </div>
+      </Rail>
     </section>
   );
 }
@@ -241,11 +241,11 @@ export default function Home() {
 
       <section className="wrap section">
         <SectionHead eyebrow="مختار ليك" title="الأكثر مبيعًا" action="عرض الكل" href="/shop?sort=popular" />
-        <div className="pgrid">
-          {data
-            ? data.bestsellers.slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)
-            : Array.from({ length: 8 }).map((_, index) => <div key={index} className="pcard pcard--skeleton" />)}
-        </div>
+        {data ? (
+          <Rail>{data.bestsellers.slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)}</Rail>
+        ) : (
+          <div className="pgrid">{Array.from({ length: 8 }).map((_, index) => <div key={index} className="pcard pcard--skeleton" />)}</div>
+        )}
       </section>
 
       <section className="wrap section">
@@ -261,12 +261,30 @@ export default function Home() {
 
       <section className="wrap section">
         <SectionHead eyebrow="وصل حديثًا" title="أحدث الإضافات" action="عرض الكل" href="/shop?sort=newest" />
-        <div className="pgrid">
-          {(data?.newArrivals || []).slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)}
+        <Rail>{(data?.newArrivals || []).slice(0, 12).map((product) => <ProductCard key={product.id} product={product} />)}</Rail>
+      </section>
+
+      {RAILS.slice(0, 3).map((rail) => <CategoryRail key={rail.slug} slug={rail.slug} title={rail.title} />)}
+
+      <section className="wrap section">
+        <div className="midbanner">
+          <div className="midbanner__media">
+            <img src="/img/p/kitchen-3.jpg" alt="جهاز العروسة من رَفّ" loading="lazy" />
+            <span className="chip chip--hot">خصم حتى 20%</span>
+          </div>
+          <div className="midbanner__copy">
+            <span className="eyebrow">جهاز العروسة</span>
+            <h2>جهاز كامل على رَفّ واحد</h2>
+            <p>أطقم مطبخ وأدوات منزل وقطع ديكور مختارة — خد الطقم كامل بسعر واحد وتوصيل مجاني.</p>
+            <div className="midbanner__actions">
+              <Link to="/bride" className="btn btn--primary">شوف جهاز العروسة</Link>
+              <Link to="/shop?onSale=true" className="btn btn--ghost">كل العروض</Link>
+            </div>
+          </div>
         </div>
       </section>
 
-      {RAILS.map((rail) => <CategoryRail key={rail.slug} slug={rail.slug} title={rail.title} />)}
+      {RAILS.slice(3).map((rail) => <CategoryRail key={rail.slug} slug={rail.slug} title={rail.title} />)}
 
       <section className="wrap section">
         <SectionHead eyebrow="آراء العملاء" title="بيقولوا إيه عن رَفّ" action="كل التقييمات" href="/shop?rating=4" />
