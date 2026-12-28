@@ -78,6 +78,7 @@ export function ProductCard({ product, compact = false }) {
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
     >
+      <div className="pcard__mediawrap">
       <Link to={`/product/${product.slug}`} className="pcard__media">
         <div className="pcard__shots">
           {shots.map((index) => (
@@ -95,13 +96,17 @@ export function ProductCard({ product, compact = false }) {
           <button type="button" className="pcard__arrow" onClick={step(-1)} aria-label="الصورة السابقة">‹</button>
           <button type="button" className="pcard__arrow" onClick={step(1)} aria-label="الصورة التالية">›</button>
         </span>
-        <span className="pcard__count">{slide + 1} / {shots.length}</span>
+        <span className="pcard__count" dir="ltr">{slide + 1}/{shots.length}</span>
         <div className="pcard__badges">
           {off > 0 && <span className="chip chip--hot">خصم {off}%</span>}
           {product.isNew && <span className="chip chip--new">جديد</span>}
           {!product.inStock && <span className="chip chip--out">خلص</span>}
         </div>
       </Link>
+      <button className="pcard__add" type="button" onClick={() => add(product)} disabled={!product.inStock}>
+        {product.inStock ? 'أضف للسلة' : 'خلص من المخزن'}
+      </button>
+      </div>
       <div className="pcard__body">
         <Link to={`/product/${product.slug}`} className="pcard__name">{product.name}</Link>
         <div className="price">
@@ -109,9 +114,6 @@ export function ProductCard({ product, compact = false }) {
           {product.compareAtCents > product.priceCents && <s>{money(product.compareAtCents)}</s>}
         </div>
       </div>
-      <button className="pcard__add" type="button" onClick={() => add(product)} disabled={!product.inStock}>
-        {product.inStock ? 'أضف للسلة' : 'خلص من المخزن'}
-      </button>
     </article>
   );
 }
