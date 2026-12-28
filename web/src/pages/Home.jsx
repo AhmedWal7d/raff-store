@@ -76,8 +76,17 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    api('/catalog/home').then(setData).catch(() => {});
-    api('/catalog/categories').then((result) => setCategories(result.categories)).catch(() => {});
+    let alive = true;
+    api('/catalog/home')
+      .then((payload) => { if (alive) setData(payload); })
+      .catch(async () => {
+        try {
+          const fallback = await api('/catalog/products?perPage=12&sort=popular');
+          if (alive) setData({ featured: fallback.products.slice(0, 8), bestsellers: fallback.products.slice(0, 8), newArrivals: fallback.products.slice(0, 8), deal: fallback.products[0] || null, stats: { products: fallback.total, categories: 12 } });
+        } catch { /* keep static fallbacks */ }
+      });
+    api('/catalog/categories').then((result) => { if (alive) setCategories(result.categories); }).catch(() => {});
+    return () => { alive = false; };
   }, []);
 
   const subscribe = async (event) => {
