@@ -8,6 +8,25 @@ const STATUS = {
   pending: 'قيد المراجعة', paid: 'مدفوع', processing: 'بيتجهّز', shipped: 'اتشحن', delivered: 'اتسلّم', cancelled: 'ملغي',
 };
 
+function GoogleButton({ label = 'الدخول بجوجل' }) {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    api('/auth/providers').then((data) => setEnabled(Boolean(data.google))).catch(() => {});
+  }, []);
+  if (!enabled) return null;
+  return (
+    <a className="btn btn--google btn--block" href="/api/auth/google">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.4 5.4 2.5 13.2l7.8 6.1C12.2 13.2 17.6 9.5 24 9.5z" />
+        <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.7 7.3l7.6 5.9c4.4-4.1 6.7-10.1 6.7-17.5z" />
+        <path fill="#FBBC05" d="M10.3 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.5 10.8l7.8-6.1z" />
+        <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.9l-7.6-5.9c-2 1.4-4.8 2.4-8.3 2.4-6.4 0-11.8-3.7-13.7-9.9l-7.8 6.1C6.4 42.6 14.6 48 24 48z" />
+      </svg>
+      {label}
+    </a>
+  );
+}
+
 export function LoginPage() {
   const { login } = useAuth();
   const { push } = useToast();
@@ -37,6 +56,7 @@ export function LoginPage() {
         <Field label="البريد الإلكتروني"><input type="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></Field>
         <Field label="الباسورد"><input type="password" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} /></Field>
         <button className="btn btn--primary btn--block" disabled={busy}>{busy ? '…' : 'دخول'}</button>
+        <GoogleButton />
         <p className="muted">معندكش حساب؟ <Link to="/register">اعمل حساب جديد</Link></p>
       </form>
     </div>
@@ -73,6 +93,7 @@ export function RegisterPage() {
         <Field label="الموبايل"><input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} placeholder="01xxxxxxxxx" /></Field>
         <Field label="الباسورد" hint="8 حروف على الأقل"><input type="password" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} /></Field>
         <button className="btn btn--primary btn--block" disabled={busy}>{busy ? '…' : 'إنشاء الحساب'}</button>
+        <GoogleButton label="إنشاء حساب بجوجل" />
         <p className="muted">عندك حساب؟ <Link to="/login">ادخل</Link></p>
       </form>
     </div>

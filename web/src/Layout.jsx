@@ -4,6 +4,13 @@ import { api, money } from './api.js';
 import { useAuth, useCart } from './store.jsx';
 import { Glyph, ProductArt } from './ui.jsx';
 
+const NAV_GROUPS = [
+  { title: 'تكنولوجي', slugs: ['electronics', 'audio', 'wearables'] },
+  { title: 'البيت والمطبخ', slugs: ['kitchen', 'home', 'lighting'] },
+  { title: 'لايف ستايل', slugs: ['bags', 'fitness', 'beauty'] },
+  { title: 'متنوّع', slugs: ['office', 'kids', 'pets'] },
+];
+
 const STATIC_LINKS = [
   { to: '/about', label: 'عن رَفّ' },
   { to: '/shipping', label: 'الشحن والاسترجاع' },
@@ -122,31 +129,61 @@ export default function Layout({ children }) {
           </nav>
         </div>
 
-        <div className="navbar">
-          <div className="wrap navbar__inner">
-            <button className={`nav-pill ${openMega ? 'is-open' : ''}`} onClick={() => setOpenMega((v) => !v)}>
+        <div className="catnav" onMouseLeave={() => setOpenMega(false)}>
+          <div className="wrap catnav__inner">
+            <button
+              className="catnav__all"
+              onMouseEnter={() => setOpenMega(true)}
+              onClick={() => setOpenMega((v) => !v)}
+            >
               <Glyph name="box" size={16} /> كل الأقسام
             </button>
-            {categories.slice(0, 7).map((category) => (
-              <NavLink key={category.slug} to={`/category/${category.slug}`} className="nav-link">
+            {categories.slice(0, 8).map((category) => (
+              <NavLink
+                key={category.slug}
+                to={`/category/${category.slug}`}
+                className="catnav__link"
+                onMouseEnter={() => setOpenMega(false)}
+              >
                 {category.name}
               </NavLink>
             ))}
-            <Link to="/shop?onSale=true" className="nav-link nav-link--hot">العروض</Link>
-            <Link to="/shop?sort=newest" className="nav-link">وصل حديثًا</Link>
+            <Link to="/shop?onSale=true" className="catnav__link" style={{ color: 'var(--danger)' }}>العروض</Link>
+            <Link to="/shop?sort=newest" className="catnav__link">وصل حديثًا</Link>
           </div>
+
           {openMega && (
-            <div className="mega">
-              <div className="wrap mega__grid">
-                {categories.map((category) => (
-                  <Link key={category.slug} to={`/category/${category.slug}`} className="mega__item" style={{ '--accent': category.accent }}>
-                    <span className="mega__icon"><Glyph name={category.icon} size={22} /></span>
-                    <span>
-                      <b>{category.name}</b>
-                      <small>{category.productCount} منتج</small>
-                    </span>
-                  </Link>
-                ))}
+            <div className="catnav__panel">
+              <div className="wrap">
+                <div className="catnav__cols">
+                  {NAV_GROUPS.map((group) => (
+                    <div key={group.title} className="catnav__col">
+                      <h5>{group.title}</h5>
+                      {group.slugs.map((slug) => {
+                        const category = categories.find((entry) => entry.slug === slug);
+                        if (!category) return null;
+                        return (
+                          <Link key={slug} to={`/category/${slug}`}>
+                            <Glyph name={category.icon} size={16} /> {category.name}
+                            <small>{category.productCount}</small>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ))}
+                  <div className="catnav__col">
+                    <h5>تسوّق بسرعة</h5>
+                    <Link to="/shop?onSale=true">كل العروض</Link>
+                    <Link to="/shop?sort=newest">وصل حديثًا</Link>
+                    <Link to="/shop?sort=popular">الأكثر مبيعًا</Link>
+                    <Link to="/shop?rating=4">الأعلى تقييمًا</Link>
+                    <Link to="/shop">كل المنتجات</Link>
+                  </div>
+                </div>
+                <div className="catnav__foot">
+                  <span>توصيل لكل المحافظات · استرجاع 14 يوم</span>
+                  <a href="/shop">اتفرج على كل حاجة ←</a>
+                </div>
               </div>
             </div>
           )}

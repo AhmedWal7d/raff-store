@@ -29,8 +29,14 @@ export const config = {
     baseUrl: trimSlash(process.env.PAYMOB_BASE_URL || 'https://accept.paymob.com'),
     checkoutUrl: trimSlash(process.env.PAYMOB_CHECKOUT_URL || 'https://eg.checkout.paymob.com'),
   },
+  google: {
+    clientId: process.env.GOOGLE_CLIENT_ID || '',
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+  },
   seedOnBoot: (process.env.SEED_ON_BOOT ?? 'true') !== 'false',
 };
+
+export const isGoogleConfigured = () => Boolean(config.google.clientId && config.google.clientSecret);
 
 export const isPaymobConfigured = () =>
   Boolean(config.paymob.secretKey && config.paymob.publicKey && config.paymob.integrationId);

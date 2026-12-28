@@ -32,6 +32,14 @@ export function AuthProvider({ children }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const incoming = params.get('token');
+    if (incoming) {
+      setToken(incoming);
+      params.delete('token');
+      const rest = params.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${rest ? `?${rest}` : ''}`);
+    }
     if (!getToken()) {
       setReady(true);
       return;

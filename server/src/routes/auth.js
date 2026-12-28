@@ -1,7 +1,10 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import { query } from '../db/pool.js';
 import { signToken, requireAuth } from '../middleware/auth.js';
+import { config, isGoogleConfigured } from '../config.js';
 import { ApiError, clean, isEmail } from '../utils/http.js';
 import { mergeGuestCart } from '../services/cart.js';
 
@@ -51,6 +54,75 @@ router.post('/login', async (req, res) => {
 
   await mergeGuestCart(Number(user.id), req.headers['x-guest-token']);
   res.json({ token: signToken(user), user: publicUser(user) });
+});
+
+router.get('/providers', (_req, res) => {
+  res.json({ google: isGoogleConfigured() });
+});
+
+const googleRedirectUri = () => `${config.publicBaseUrl}/api/auth/google/callback`;
+
+router.get('/google', (_req, res) => {
+  if (!isGoogleConfigured()) throw ApiError.badRequest('الدخول بجوجل مش مفعّل حاليًا');
+  const state = jwt.sign({ n: crypto.randomUUID() }, config.jwtSecret, { expiresIn: '10m' });
+  const params = new URLSearchParams({
+    client_id: config.google.clientId,
+    redirect_uri: googleRedirectUri(),
+    response_type: 'code',
+    scope: 'openid email profile',
+    prompt: 'select_account',
+    state,
+  });
+  res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+});
+
+router.get('/google/callback', async (req, res) => {
+  const code = String(req.query.code || '');
+  const state = String(req.query.state || '');
+  if (!code) return res.redirect('/login?error=google');
+  try {
+    jwt.verify(state, config.jwtSecret);
+  } catch {
+    return res.redirect('/login?error=state');
+  }
+
+  const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      code,
+      client_id: config.google.clientId,
+      client_secret: config.google.clientSecret,
+      redirect_uri: googleRedirectUri(),
+      grant_type: 'authorization_code',
+    }),
+  });
+  if (!tokenResponse.ok) {
+    console.error('[auth] google token exchange failed', tokenResponse.status);
+    return res.redirect('/login?error=google');
+  }
+  const tokens = await tokenResponse.json();
+  const profileResponse = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+    headers: { Authorization: `Bearer ${tokens.access_token}` },
+  });
+  if (!profileResponse.ok) return res.redirect('/login?error=google');
+  const profile = await profileResponse.json();
+  const email = String(profile.email || '').toLowerCase();
+  if (!email) return res.redirect('/login?error=google');
+
+  const existing = await query('SELECT * FROM users WHERE email = $1', [email]);
+  let user = existing.rows[0];
+  if (!user) {
+    const randomHash = await bcrypt.hash(crypto.randomUUID(), 10);
+    const created = await query(
+      `INSERT INTO users (email, password_hash, name, role) VALUES ($1,$2,$3,'customer') RETURNING *`,
+      [email, randomHash, profile.name || email.split('@')[0]],
+    );
+    user = created.rows[0];
+  }
+  await mergeGuestCart(Number(user.id), req.headers['x-guest-token']);
+  const token = signToken(user);
+  res.redirect(`/account?token=${encodeURIComponent(token)}`);
 });
 
 router.get('/me', requireAuth, async (req, res) => {

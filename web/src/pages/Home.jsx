@@ -113,6 +113,13 @@ export default function Home() {
       </section>
 
       <section className="wrap section">
+        <SectionHead eyebrow="مختار ليك" title="الأكثر مبيعًا" action="شوف الكل" href="/shop?sort=popular" />
+        <div className="pgrid">
+          {(data?.bestsellers || []).slice(0, 8).map((product) => <ProductCard key={product.id} product={product} />)}
+        </div>
+      </section>
+
+      <section className="wrap section">
         <SectionHead eyebrow="اتفرج على الأقسام" title="اختار رفّك" action="كل المنتجات" href="/shop" />
         <div className="catgrid">
           {categories.map((category) => (
@@ -122,6 +129,15 @@ export default function Home() {
               <small>{category.productCount} منتج</small>
               <span className="catcard__arrow">←</span>
             </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="wrap section">
+        <SectionHead eyebrow="الأكثر بحثًا" title="الناس بتدوّر على إيه" />
+        <div className="chips">
+          {['سماعات لاسلكية', 'لمبة ذكية', 'شنطة ظهر', 'طقم مطبخ', 'ساعة رياضية', 'سيروم', 'مكبر صوت', 'لعبة أطفال'].map((term) => (
+            <Link key={term} to={`/search?q=${encodeURIComponent(term)}`}>{term}</Link>
           ))}
         </div>
       </section>
@@ -144,13 +160,6 @@ export default function Home() {
           </div>
         </section>
       )}
-
-      <section className="wrap section">
-        <SectionHead eyebrow="مختار ليك" title="الأكثر مبيعًا" action="شوف الكل" href="/shop?sort=popular" />
-        <div className="pgrid">
-          {(data?.bestsellers || []).slice(0, 8).map((product) => <ProductCard key={product.id} product={product} />)}
-        </div>
-      </section>
 
       <section className="wrap section">
         <SectionHead eyebrow="وصل حديثًا" title="أحدث الإضافات" action="شوف الكل" href="/shop?sort=newest" />
