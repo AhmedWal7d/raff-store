@@ -172,7 +172,7 @@ export default function Home() {
                   placeholder="دوّر على منتج، ماركة، أو قسم…"
                   aria-label="بحث في رَفّ"
                 />
-                <button type="submit">ابحث</button>
+                <button type="submit"><Glyph name="search" size={17} /> ابحث</button>
               </form>
               <div className="hero__actions">
                 <Link to={SLIDES[slide].primary.to} className="btn btn--primary">{SLIDES[slide].primary.label}</Link>

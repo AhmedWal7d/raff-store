@@ -63,7 +63,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 
 .logo--light em{color:rgba(255,255,255,.6)}
 .search{position:relative;flex:1;max-width:520px}
 .search input{padding-inline:16px 46px;border-radius:999px;background:var(--paper);border-color:transparent}
-.search > button{position:absolute;inset-inline-start:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center}
+.search > button{position:absolute;inset-inline-start:7px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center;transition:background .16s,transform .16s}
+.search > button:hover{background:var(--violet);transform:translateY(-50%) scale(1.04)}
 .suggest{position:absolute;top:calc(100% + 8px);inset-inline:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:8px;z-index:50}
 .suggest__cat{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:13px;color:var(--violet);font-weight:600}
 .suggest__item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;font-size:13px}
@@ -652,10 +653,14 @@ body{background:#fff}
 @keyframes shimmer{from{background-position:120% 0}to{background-position:-40% 0}}
 
 /* hero: search + hotspot markers */
-.hero__panel .hero__search{display:flex;gap:8px;margin:0 0 14px;max-width:440px}
-.hero__panel .hero__search input{background:#fff;border-color:#E3E5EE;height:46px;border-radius:999px;padding-inline:18px}
-.hero__panel .hero__search button{border:0;border-radius:999px;background:var(--violet);color:#fff;font-weight:700;font-size:13.5px;padding:0 22px;white-space:nowrap}
-.hero__panel .hero__search button:hover{background:var(--violet-dark)}
+.hero__panel .hero__search{display:flex;gap:10px;margin:0 0 16px;max-width:500px}
+.hero__panel .hero__search input{flex:1;min-width:0;background:#fff;border-color:#E3E5EE;height:52px;border-radius:999px;padding-inline:20px;font-size:14.5px}
+.hero__panel .hero__search button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;min-width:124px;padding:0 28px;
+  border:0;border-radius:999px;background:var(--violet);color:#fff;font-weight:800;font-size:14.5px;white-space:nowrap;
+  box-shadow:0 14px 26px -16px rgba(91,61,245,.95);transition:background .16s,transform .16s,box-shadow .2s}
+.hero__panel .hero__search button svg{flex:none}
+.hero__panel .hero__search button:hover{background:var(--violet-dark);transform:translateY(-1px);box-shadow:0 18px 30px -16px rgba(91,61,245,.95)}
+.hero__panel .hero__search button:active{transform:translateY(0)}
 .hero__hotspots{position:absolute;inset:0;z-index:2;pointer-events:none}
 .hero__hotspot{position:absolute;display:inline-flex;align-items:center;gap:8px;pointer-events:auto;text-decoration:none}
 .hero__hotspot-dot{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.94);color:var(--violet);
