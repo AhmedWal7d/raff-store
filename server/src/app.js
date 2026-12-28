@@ -33,7 +33,10 @@ const webDist = resolveWebDist();
 
 let bootPromise;
 const boot = async () => {
-  await migrate({ log: () => {} });
+  // migrations are opt-in on the serverless deployment: the schema is already in
+  // place, and running DDL on every cold start is what pushed the first request
+  // of a new instance past 15 seconds.
+  if (process.env.RUN_MIGRATIONS === '1') await migrate({ log: () => {} });
   if (config.seedOnBoot) await seed({ log: (line) => console.log(line) });
 };
 const ensureReady = () => {

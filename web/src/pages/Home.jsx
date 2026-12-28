@@ -88,10 +88,13 @@ export default function Home() {
     api('/catalog/home')
       .then((payload) => { if (alive) setData(payload); })
       .catch(async () => {
+        // last resort: a snapshot of the catalogue shipped with the store, so the
+        // grids are never empty even if the API is cold or briefly down.
         try {
-          const fallback = await api('/catalog/products?perPage=12&sort=popular');
-          if (alive) setData({ featured: fallback.products.slice(0, 8), bestsellers: fallback.products.slice(0, 8), newArrivals: fallback.products.slice(0, 8), deal: fallback.products[0] || null, stats: { products: fallback.total, categories: 12 } });
-        } catch { /* keep static fallbacks */ }
+          const response = await fetch('/data/home-fallback.json');
+          const snapshot = await response.json();
+          if (alive) setData(snapshot);
+        } catch { /* keep the skeletons */ }
       });
     api('/catalog/categories').then((result) => { if (alive) setCategories(result.categories); }).catch(() => {});
     return () => { alive = false; };

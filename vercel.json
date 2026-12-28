@@ -9,5 +9,6 @@
   "rewrites": [
     { "source": "/(.*)", "destination": "/api/index" }
   ],
-  "outputDirectory": "web/dist"
+  "outputDirectory": "web/dist",
+  "regions": ["fra1"]
 }
