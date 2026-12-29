@@ -46,7 +46,7 @@ const SLIDES = [
 const TESTIMONIALS = [
   { name: 'سارة م.', city: 'المعادي', text: 'طلبت 3 حاجات وصلوا في يومين والتغليف كان نضيف جدًا. أول مرة أطلب أونلاين وأحس إن في حد بيهتم.', rating: 5 },
   { name: 'أحمد ع.', city: 'سموحة', text: 'الأسعار أحسن من المحلات اللي في المول، ونفس الموديل بالظبط. هطلب تاني أكيد.', rating: 5 },
-  { name: 'منة إ.', city: 'مدينة نصر', text: 'خدمة العملاء ردت عليّ في دقايق على الواتساب وساعدتني أختار المقاس.', rating: 4 },
+  { name: 'منة إ.', city: 'مدينة نصر', text: 'سألت عن المقاس قبل ما أطلب وردّوا عليّ في نفس اليوم، والطلب وصل زي الصور بالظبط.', rating: 4 },
 ];
 
 const RAILS = [
@@ -213,7 +213,7 @@ export default function Home() {
         <SectionHead eyebrow="اتفرج على الأقسام" title="تسوّق حسب التصنيف" action="عرض الكل" href="/shop" />
         <div className="catgrid">
           {categories.map((category) => (
-            <Link key={category.slug} to={`/category/${category.slug}`} className="catcard" style={{ '--accent': category.accent }}>
+            <Link key={category.slug} to={`/category/${category.slug}`} className="catcard" >
               <img className="catcard__img" src={`/img/p/${category.slug}-1.jpg`} alt={category.name} loading="lazy" />
               <div className="catcard__body">
                 <b>{category.name}</b>

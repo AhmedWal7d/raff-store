@@ -1,10 +1,10 @@
 export const categories = [
-  { slug: 'electronics', name: 'إلكترونيات', tagline: 'شواحن وكابلات وملحقات يومية', icon: 'chip', accent: '#5B3DF5', blurb: 'ملحقات مختارة تشتغل مع أغلب الأجهزة، وضمان سنة على كل قطعة.' },
+  { slug: 'electronics', name: 'إلكترونيات', tagline: 'شواحن وكابلات وملحقات يومية', icon: 'chip', accent: '#0F6B5A', blurb: 'ملحقات مختارة تشتغل مع أغلب الأجهزة، وضمان سنة على كل قطعة.' },
   { slug: 'audio', name: 'صوتيات', tagline: 'سماعات ومكبرات صوت', icon: 'audio', accent: '#2F7DF6', blurb: 'صوت نضيف ومعزول، من سماعات الشارع للمكتب.' },
   { slug: 'wearables', name: 'ساعات ولياقة', tagline: 'ساعات ذكية وأساور', icon: 'watch', accent: '#16A34A', blurb: 'متابعة نومك وخطواتك ونبضك، ببطارية تكفي أسبوع.' },
   { slug: 'lighting', name: 'إضاءة', tagline: 'لمبات وستاندات وأشرطة', icon: 'bulb', accent: '#F59E0B', blurb: 'إضاءة بتغيّر مزاج الأوضة، وبتوفّر كهربا.' },
   { slug: 'kitchen', name: 'مطبخ', tagline: 'أدوات طبخ وتحضير', icon: 'pot', accent: '#E4572E', blurb: 'أدوات تستحمل الحرارة والغسيل، وتفضل معاك سنين.' },
-  { slug: 'home', name: 'منزل وديكور', tagline: 'تنظيم ولمسات ديكور', icon: 'home', accent: '#8B5CF6', blurb: 'حلول تنظيم عملية بتخلي البيت أهدى وأوسع.' },
+  { slug: 'home', name: 'منزل وديكور', tagline: 'تنظيم ولمسات ديكور', icon: 'home', accent: '#2E8C7A', blurb: 'حلول تنظيم عملية بتخلي البيت أهدى وأوسع.' },
   { slug: 'bags', name: 'حقائب', tagline: 'شنط ظهر وسفر وتنظيم', icon: 'bag', accent: '#0EA5E9', blurb: 'شنط مدروسة من جوه: جيوب صح، وحمل مريح.' },
   { slug: 'fitness', name: 'رياضة', tagline: 'يوجا وأثقال ومكمّلات تدريب', icon: 'dumbbell', accent: '#EF4444', blurb: 'أساسيات التمرين في البيت، بجودة تستحمل الاستخدام اليومي.' },
   { slug: 'beauty', name: 'عناية شخصية', tagline: 'بشرة وشعر وأدوات تجميل', icon: 'sparkle', accent: '#EC4899', blurb: 'روتين بسيط بمكوّنات فعّالة، وأدوات بتفرق فعلاً.' },

@@ -127,7 +127,10 @@ export default function Product() {
         <div className="tabs__body">
           {tab === 'desc' && (
             <div className="prose">
-              <p>{product.description}</p>
+              <p>{product.subtitle}</p>
+              <p className="muted">{product.description?.startsWith(`${product.subtitle}. `)
+                ? product.description.slice(product.subtitle.length + 2)
+                : product.description}</p>
               <ul>
                 <li>منتج أصلي بضمان سنة من رَفّ.</li>
                 <li>بيتشحن من مخزننا في القاهرة خلال 24 ساعة من تأكيد الطلب.</li>

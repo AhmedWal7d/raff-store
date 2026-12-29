@@ -406,8 +406,8 @@ export default function Layout({ children }) {
           </div>
         </div>
         <div className="wrap footer__bottom">
-          <span>© 2027 رَفّ. كل الحقوق محفوظة.</span>
-          <span>القاهرة، مصر · support@raff.store</span>
+          <span>© {new Date().getFullYear()} رَفّ. كل الحقوق محفوظة.</span>
+          <span>القاهرة، مصر · ahmedwal7ed@gmail.com</span>
         </div>
       </footer>
 

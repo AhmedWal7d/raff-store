@@ -19,7 +19,7 @@ export function AboutPage() {
       <div className="wrap section">
         <div className="prose-page about-body">
       <div className="stats-row">
-        <div><b>72</b><small>منتج</small></div>
+        <div><b>132</b><small>منتج</small></div>
         <div><b>12</b><small>قسم</small></div>
         <div><b>2-4</b><small>أيام توصيل</small></div>
         <div><b>14</b><small>يوم استرجاع</small></div>
@@ -54,7 +54,7 @@ export function FaqPage() {
   const items = [
     ['الشحن بياخد قد إيه؟', 'من 2 لـ 4 أيام عمل حسب المحافظة. القاهرة والجيزة غالبًا يومين.'],
     ['أقدر أدفع عند الاستلام؟', 'أيوه، لكل المحافظات. وفي كارت بنكي عبر Paymob.'],
-    ['إزاي أرجّع منتج؟', 'كلّمنا على support@raff.store برقم الطلب، وهنبعتلك مندوب يستلمه.'],
+    ['إزاي أرجّع منتج؟', 'ابعتلنا من صفحة اتصل بنا أو على ahmedwal7ed@gmail.com برقم الطلب، وهنبعتلك مندوب يستلمه.'],
     ['في ضمان؟', 'سنة على الإلكترونيات والصوتيات، و14 يوم استرجاع على كل الأقسام.'],
     ['بتوصلوا بره مصر؟', 'حاليًا جوه مصر بس.'],
   ];
@@ -86,10 +86,9 @@ export function ContactPage() {
     <div className="wrap contact">
       <div>
         <h1>اتصل بنا</h1>
-        <p className="muted">فريق الدعم متاح من 10 الصبح لـ 8 بالليل، من السبت للخميس.</p>
+        <p className="muted">ابعتلنا من الفورم أو على الإيميل، وبنرد في نفس اليوم من 10 الصبح لـ 8 بالليل، السبت للخميس.</p>
         <ul className="contact__list">
-          <li><Glyph name="card" size={18} /> support@raff.store</li>
-          <li><Glyph name="truck" size={18} /> 0100 000 0000</li>
+          <li><Glyph name="card" size={18} /> ahmedwal7ed@gmail.com</li>
           <li><Glyph name="home" size={18} /> القاهرة، مصر</li>
         </ul>
       </div>

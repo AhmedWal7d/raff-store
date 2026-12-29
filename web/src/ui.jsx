@@ -64,7 +64,7 @@ export function Stars({ value = 0, count, compact = false }) {
   );
 }
 
-const SWATCHES = ['#1F2937', '#8B5E3C', '#B9C3CE', '#5B3DF5'];
+const SWATCHES = ['#1F2937', '#8B5E3C', '#B9C3CE', '#0F6B5A'];
 
 export function Rail({ children, className = '' }) {
   const ref = useRef(null);
