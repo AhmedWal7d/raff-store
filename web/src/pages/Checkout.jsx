@@ -22,7 +22,7 @@ export function CartPage() {
       <div className="cart-page__head">
         <div>
           <h1>سلة الشراء</h1>
-          <p className="muted">{cart.itemCount} قطعة في السلة · {cart.items.length} منتج</p>
+          <p className="muted">{cart.itemCount === 1 ? 'قطعة واحدة' : `${cart.itemCount} قطع`} في السلة · {cart.items.length === 1 ? 'منتج واحد' : `${cart.items.length} منتجات`}</p>
         </div>
         <Link to="/shop" className="btn btn--ghost btn--sm">كمّل تسوق</Link>
       </div>
