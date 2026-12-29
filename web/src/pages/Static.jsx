@@ -88,7 +88,8 @@ export function ContactPage() {
         <h1>اتصل بنا</h1>
         <p className="muted">ابعتلنا من الفورم أو على الإيميل، وبنرد في نفس اليوم من 10 الصبح لـ 8 بالليل، السبت للخميس.</p>
         <ul className="contact__list">
-          <li><Glyph name="card" size={18} /> ahmedwal7ed@gmail.com</li>
+          <li><Glyph name="card" size={18} /> <a href="mailto:ahmedwal7ed@gmail.com">ahmedwal7ed@gmail.com</a></li>
+          <li><Glyph name="phone" size={18} /> <a href="tel:+201126303082" dir="ltr">011 2630 3082</a></li>
           <li><Glyph name="home" size={18} /> القاهرة، مصر</li>
         </ul>
       </div>

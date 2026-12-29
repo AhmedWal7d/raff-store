@@ -407,7 +407,9 @@ export default function Layout({ children }) {
         </div>
         <div className="wrap footer__bottom">
           <span>© {new Date().getFullYear()} رَفّ. كل الحقوق محفوظة.</span>
-          <span>القاهرة، مصر · ahmedwal7ed@gmail.com</span>
+          <span>
+            القاهرة، مصر · <a href="tel:+201126303082" dir="ltr">011 2630 3082</a> · <a href="mailto:ahmedwal7ed@gmail.com">ahmedwal7ed@gmail.com</a>
+          </span>
         </div>
       </footer>
 

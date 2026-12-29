@@ -24,6 +24,7 @@ export const GLYPHS = {
   search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16.6 16.6L21 21',
   chev: 'M6 9l6 6 6-6',
   up: 'M12 19V5M6 11l6-6 6 6',
+  phone: 'M6 3h3l2 5-2.5 1.6a12 12 0 006 6L16 13l5 2v3a2 2 0 01-2 2A16 16 0 014 6a2 2 0 012-3z',
 };
 
 export function Glyph({ name = 'box', size = 24, stroke = 1.7, className = '' }) {
