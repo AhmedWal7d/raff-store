@@ -32,6 +32,10 @@ export const config = {
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID || '',
     clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+    // Set GOOGLE_LOGIN_ENABLED=true once the redirect URI is registered on the
+    // OAuth client. Until then the button stays hidden instead of bouncing the
+    // visitor to Google's redirect_uri_mismatch page.
+    enabled: process.env.GOOGLE_LOGIN_ENABLED === 'true',
   },
   seedOnBoot: (process.env.SEED_ON_BOOT ?? 'true') !== 'false',
 };

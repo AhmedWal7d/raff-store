@@ -9,11 +9,14 @@ const STATUS = {
 };
 
 function GoogleButton({ label = 'الدخول بجوجل' }) {
-  const [enabled, setEnabled] = useState(false);
+  const [enabled, setEnabled] = useState(null);
   useEffect(() => {
-    api('/auth/providers').then((data) => setEnabled(Boolean(data.google))).catch(() => {});
+    api('/auth/providers').then((data) => setEnabled(Boolean(data.google))).catch(() => setEnabled(false));
   }, []);
-  if (!enabled) return null;
+  if (enabled === null) return null;
+  if (!enabled) {
+    return <p className="auth__note">الدخول بجوجل لسه مش متاح — استخدم إيميلك والباسورد عادي.</p>;
+  }
   return (
     <a className="btn btn--google btn--block" href="/api/auth/google">
       <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">

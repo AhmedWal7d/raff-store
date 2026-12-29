@@ -57,13 +57,15 @@ router.post('/login', async (req, res) => {
 });
 
 router.get('/providers', (_req, res) => {
-  res.json({ google: isGoogleConfigured() });
+  res.json({ google: isGoogleConfigured() && config.google.enabled });
 });
 
 const googleRedirectUri = () => `${config.publicBaseUrl}/api/auth/google/callback`;
 
 router.get('/google', (_req, res) => {
-  if (!isGoogleConfigured()) throw ApiError.badRequest('الدخول بجوجل مش مفعّل حاليًا');
+  if (!isGoogleConfigured() || !config.google.enabled) {
+    throw ApiError.badRequest('الدخول بجوجل لسه مش متاح، استخدم الإيميل والباسورد');
+  }
   const state = jwt.sign({ n: crypto.randomUUID() }, config.jwtSecret, { expiresIn: '10m' });
   const params = new URLSearchParams({
     client_id: config.google.clientId,
