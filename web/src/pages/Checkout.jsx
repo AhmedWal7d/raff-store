@@ -206,6 +206,15 @@ export function CheckoutPage() {
   );
 }
 
+const STATUS_LABEL = {
+  pending: 'قيد المراجعة',
+  paid: 'مدفوع',
+  processing: 'بيتجهّز',
+  shipped: 'اتشحن',
+  delivered: 'اتسلّم',
+  cancelled: 'ملغي',
+};
+
 export function ResultPage() {
   const [params] = useSearchParams();
   const [order, setOrder] = useState(null);
@@ -230,7 +239,7 @@ export function ResultPage() {
       <p className="muted">رقم الطلب <b>{order.reference}</b> · {shortDate(order.createdAt)}</p>
 
       <div className="panel result__panel">
-        <div className="row"><span>الحالة</span><b>{order.status}</b></div>
+        <div className="row"><span>الحالة</span><b>{STATUS_LABEL[order.status] || order.status}</b></div>
         <div className="row"><span>الدفع</span><b>{order.paymentMethod === 'card' ? 'كارت' : 'عند الاستلام'} · {order.paymentStatus === 'paid' ? 'مدفوع' : 'غير مدفوع'}</b></div>
         <div className="row"><span>التوصيل</span><b>{order.customer.governorate} · {order.customer.city}</b></div>
         <ul className="summary__items">
